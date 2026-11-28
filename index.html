@@ -1293,5 +1293,104 @@ const db = firebase.database();
   setTimeout(restaurarTransito, 3500);
 })();
 </script>
+<script>
+// ===== SYNC UNICO V2 - UNA SOLA FUENTE DE VERDAD PARA UCA =====
+// Esto apaga los parches viejos y hace que MB52 + Transito sean en vivo
+(function(){
+  var db = window.db || (window.firebase ? firebase.database() : null);
+  if(!db) return;
+  var REF = db.ref('uca_sync_v2');
+  var aplicando = false;
+  var ultimaFecha = 0;
+  var timerPub = null;
+  var CODS = ['1001135','1001273','1001277','1007119'];
+
+  // Borra el nodo viejo que te devolvia 3939 / 358
+  try{ db.ref('sync_total').remove(); }catch(e){}
+
+  function leerInputs(){
+    var mb = document.getElementById('mb52Original');
+    if(!mb) return {};
+    var inputs = mb.querySelectorAll('input[data-cod]');
+    if(!inputs.length) inputs = mb.querySelectorAll('input[type="number"]');
+    var o = {};
+    inputs.forEach(function(inp,i){
+      var cod = inp.getAttribute('data-cod') || CODS[i];
+      if(cod) o[cod] = inp.value || '';
+    });
+    return o;
+  }
+  function leerTransito(){
+    var inp = document.querySelector('input[id*="transito" i]');
+    if(!inp){
+      var todos = Array.from(document.querySelectorAll('input'));
+      inp = todos.find(function(i){ return (i.parentElement && i.parentElement.textContent.toUpperCase().includes('TRANSITO')); });
+    }
+    return inp ? inp.value || '' : '';
+  }
+  function publicar(){
+    if(aplicando) return;
+    clearTimeout(timerPub);
+    timerPub = setTimeout(function(){
+      var dato = { inputs: leerInputs(), transito: leerTransito(), fecha: Date.now() };
+      ultimaFecha = dato.fecha;
+      REF.set(dato);
+    }, 400);
+  }
+  function aplicar(dato){
+    if(!dato || !dato.fecha || dato.fecha <= ultimaFecha) return;
+    ultimaFecha = dato.fecha;
+    aplicando = true;
+    try{
+      var mb = document.getElementById('mb52Original');
+      if(mb && dato.inputs){
+        var inputs = mb.querySelectorAll('input[data-cod]');
+        if(!inputs.length) inputs = mb.querySelectorAll('input[type="number"]');
+        inputs.forEach(function(inp,i){
+          var cod = inp.getAttribute('data-cod') || CODS[i];
+          if(dato.inputs[cod] !== undefined && inp.value !== String(dato.inputs[cod])) inp.value = dato.inputs[cod];
+        });
+      }
+      // Transito
+      var tInp = document.querySelector('input[id*="transito" i]');
+      if(!tInp){
+        var todos = Array.from(document.querySelectorAll('input'));
+        tInp = todos.find(function(i){ return (i.parentElement && i.parentElement.textContent.toUpperCase().includes('TRANSITO')); });
+      }
+      if(tInp && dato.transito !== undefined) tInp.value = dato.transito;
+      // Recalcula UCA sin volver a publicar
+      if(typeof window.enviarAUCAPro === 'function') window.enviarAUCAPro();
+      if(typeof window.renderUCA === 'function') window.renderUCA();
+    }catch(e){}
+    setTimeout(function(){ aplicando = false; }, 300);
+  }
+
+  // 1. Escucha en vivo - lo que se escribe en un lado sale en todos
+  REF.on('value', function(snap){ aplicar(snap.val()); });
+
+  // 2. Publica cuando escribes en MB52 o Transito
+  document.addEventListener('input', function(e){
+    if(!e.target || e.target.tagName !== 'INPUT') return;
+    var enMB52 = e.target.closest && e.target.closest('#mb52Original');
+    var txt = ((e.target.parentElement && e.target.parentElement.textContent) || '') + ' ' + (e.target.id||'') + ' ' + (e.target.placeholder||'');
+    if(enMB52 || txt.toUpperCase().includes('TRANSITO')) publicar();
+  });
+
+  // 3. El boton ENVIAR ahora tambien publica en vivo
+  var origEnviar = window.enviarAUCAPro;
+  // Lo envolvemos despues de que cargue, porque otros parches lo redefinen
+  setTimeout(function(){
+    var actual = window.enviarAUCAPro;
+    if(actual && !actual.__syncV2){
+      var fn = function(){ var r = actual.apply(this, arguments); publicar(); return r; };
+      fn.__syncV2 = true;
+      window.enviarAUCAPro = fn;
+    }
+  }, 1500);
+
+  // 4. Al abrir, si la nube tiene algo mas nuevo, lo aplica
+  setTimeout(function(){ REF.once('value').then(function(s){ aplicar(s.val()); }); }, 1000);
+})();
+</script>
 </body>
 </html>
