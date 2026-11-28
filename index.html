@@ -1294,8 +1294,7 @@ const db = firebase.database();
 })();
 </script>
 <script>
-// ===== SYNC UNICO V2 - UNA SOLA FUENTE DE VERDAD PARA UCA =====
-// Esto apaga los parches viejos y hace que MB52 + Transito sean en vivo
+// ===== SYNC UNICO V3 - ARREGLA TRANSITO =====
 (function(){
   var db = window.db || (window.firebase ? firebase.database() : null);
   if(!db) return;
@@ -1304,10 +1303,23 @@ const db = firebase.database();
   var ultimaFecha = 0;
   var timerPub = null;
   var CODS = ['1001135','1001273','1001277','1007119'];
-
-  // Borra el nodo viejo que te devolvia 3939 / 358
   try{ db.ref('sync_total').remove(); }catch(e){}
 
+  function esTransito(inp){
+    var txt = '';
+    try{
+      txt += ' ' + (inp.id||'') + ' ' + (inp.name||'') + ' ' + (inp.placeholder||'');
+      var el = inp;
+      for(var i=0;i<4 && el;i++){ txt += ' ' + (el.parentElement ? el.parentElement.textContent : ''); el = el.parentElement; }
+      // tambien el hermano anterior
+      if(inp.previousSibling) txt += ' ' + (inp.previousSibling.textContent||'');
+    }catch(e){}
+    return txt.toUpperCase().includes('TRANSITO');
+  }
+  function buscarTransito(){
+    var todos = Array.from(document.querySelectorAll('input'));
+    return todos.find(esTransito) || null;
+  }
   function leerInputs(){
     var mb = document.getElementById('mb52Original');
     if(!mb) return {};
@@ -1320,22 +1332,15 @@ const db = firebase.database();
     });
     return o;
   }
-  function leerTransito(){
-    var inp = document.querySelector('input[id*="transito" i]');
-    if(!inp){
-      var todos = Array.from(document.querySelectorAll('input'));
-      inp = todos.find(function(i){ return (i.parentElement && i.parentElement.textContent.toUpperCase().includes('TRANSITO')); });
-    }
-    return inp ? inp.value || '' : '';
-  }
   function publicar(){
     if(aplicando) return;
     clearTimeout(timerPub);
     timerPub = setTimeout(function(){
-      var dato = { inputs: leerInputs(), transito: leerTransito(), fecha: Date.now() };
+      var t = buscarTransito();
+      var dato = { inputs: leerInputs(), transito: t ? t.value : '', fecha: Date.now() };
       ultimaFecha = dato.fecha;
       REF.set(dato);
-    }, 400);
+    }, 300);
   }
   function aplicar(dato){
     if(!dato || !dato.fecha || dato.fecha <= ultimaFecha) return;
@@ -1351,44 +1356,32 @@ const db = firebase.database();
           if(dato.inputs[cod] !== undefined && inp.value !== String(dato.inputs[cod])) inp.value = dato.inputs[cod];
         });
       }
-      // Transito
-      var tInp = document.querySelector('input[id*="transito" i]');
-      if(!tInp){
-        var todos = Array.from(document.querySelectorAll('input'));
-        tInp = todos.find(function(i){ return (i.parentElement && i.parentElement.textContent.toUpperCase().includes('TRANSITO')); });
+      var t = buscarTransito();
+      if(t && dato.transito !== undefined && t.value !== String(dato.transito)){
+        t.value = dato.transito;
+        t.dispatchEvent(new Event('input', {bubbles:true}));
+        t.dispatchEvent(new Event('change', {bubbles:true}));
       }
-      if(tInp && dato.transito !== undefined) tInp.value = dato.transito;
-      // Recalcula UCA sin volver a publicar
       if(typeof window.enviarAUCAPro === 'function') window.enviarAUCAPro();
       if(typeof window.renderUCA === 'function') window.renderUCA();
     }catch(e){}
     setTimeout(function(){ aplicando = false; }, 300);
   }
 
-  // 1. Escucha en vivo - lo que se escribe en un lado sale en todos
   REF.on('value', function(snap){ aplicar(snap.val()); });
 
-  // 2. Publica cuando escribes en MB52 o Transito
-  document.addEventListener('input', function(e){
-    if(!e.target || e.target.tagName !== 'INPUT') return;
-    var enMB52 = e.target.closest && e.target.closest('#mb52Original');
-    var txt = ((e.target.parentElement && e.target.parentElement.textContent) || '') + ' ' + (e.target.id||'') + ' ' + (e.target.placeholder||'');
-    if(enMB52 || txt.toUpperCase().includes('TRANSITO')) publicar();
-  });
+  // AHORA escucha TODOS los inputs, no solo MB52
+  document.addEventListener('input', publicar);
+  document.addEventListener('change', publicar);
 
-  // 3. El boton ENVIAR ahora tambien publica en vivo
-  var origEnviar = window.enviarAUCAPro;
-  // Lo envolvemos despues de que cargue, porque otros parches lo redefinen
   setTimeout(function(){
     var actual = window.enviarAUCAPro;
-    if(actual && !actual.__syncV2){
+    if(actual && !actual.__syncV3){
       var fn = function(){ var r = actual.apply(this, arguments); publicar(); return r; };
-      fn.__syncV2 = true;
+      fn.__syncV3 = true;
       window.enviarAUCAPro = fn;
     }
   }, 1500);
-
-  // 4. Al abrir, si la nube tiene algo mas nuevo, lo aplica
   setTimeout(function(){ REF.once('value').then(function(s){ aplicar(s.val()); }); }, 1000);
 })();
 </script>
