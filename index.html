@@ -1294,7 +1294,7 @@ const db = firebase.database();
 })();
 </script>
 <script>
-// ===== SYNC V6 - NO LLAMA A enviarAUCAPro PARA TRANSITO =====
+// ===== SYNC V7 - BUSCA TRANSITO SOLO EN SU PADRE DIRECTO =====
 (function(){
   var db = window.db || (window.firebase ? firebase.database() : null);
   if(!db) return;
@@ -1305,14 +1305,19 @@ const db = firebase.database();
   var CODS = ['1001135','1001273','1001277','1007119'];
   try{ db.ref('sync_total').remove(); }catch(e){}
 
+  function esTransito(inp){
+    // SOLO el padre directo, no subir 4 niveles
+    var padre = inp.parentElement ? inp.parentElement.textContent : '';
+    // El padre del transito dice "TRANSITO:" y es corto, no tiene MB52
+    if(padre.toUpperCase().includes('TRANSITO') && padre.length < 80) return true;
+    // Respaldo: el id/name
+    var id = (inp.id + ' ' + inp.name).toLowerCase();
+    if(id.includes('transito')) return true;
+    return false;
+  }
   function buscarTransito(){
     var todos = Array.from(document.querySelectorAll('input'));
-    return todos.find(function(inp){
-      var txt = '';
-      var el = inp;
-      for(var i=0;i<4 && el;i++){ txt += ' ' + (el.parentElement ? el.parentElement.textContent : ''); el = el.parentElement; }
-      return txt.toUpperCase().includes('TRANSITO');
-    }) || null;
+    return todos.find(esTransito) || null;
   }
   function leerTransito(){
     var t = buscarTransito();
@@ -1360,20 +1365,14 @@ const db = firebase.database();
         });
         if(typeof window.enviarAUCAPro === 'function') window.enviarAUCAPro();
       }
-      // TRANSITO: lo importante es disparar el evento original, NO llamar a enviarAUCAPro
       if(dato.transito !== undefined && dato.transito !== ''){
         var t = buscarTransito();
         if(t){
-          t.focus();
           t.value = String(dato.transito);
-          // Esto hace que tu codigo original actualice su variable interna transitoUCA
           t.dispatchEvent(new Event('input', {bubbles:true}));
           t.dispatchEvent(new Event('change', {bubbles:true}));
-          t.dispatchEvent(new KeyboardEvent('keyup', {bubbles:true}));
-          t.blur();
         }
         localStorage.setItem('transito_uca', String(dato.transito));
-        // Reintento a los 500ms por si el render lo borro
         setTimeout(function(){
           var t2 = buscarTransito();
           if(t2 && t2.value !== String(dato.transito)){
@@ -1392,13 +1391,14 @@ const db = firebase.database();
   document.addEventListener('input', publicar);
   document.addEventListener('change', publicar);
   document.addEventListener('keyup', publicar);
-  document.addEventListener('blur', publicar, true);
   var origSet = localStorage.setItem;
   localStorage.setItem = function(k,v){
     var r = origSet.apply(this, arguments);
     if(k === 'transito_uca') publicar();
     return r;
   };
+  // Para comprobar en consola: escribe buscarTransitoV7()
+  window.buscarTransitoV7 = buscarTransito;
 })();
 </script>
 </body>
