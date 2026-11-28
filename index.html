@@ -1294,30 +1294,33 @@ const db = firebase.database();
 })();
 </script>
 <script>
-// ===== SYNC UNICO V4 - TRANSITO ESTA EN localStorage 'transito_uca' =====
+// ===== SYNC UNICO V5 - SIN RELOJ, SOLO CONTENIDO =====
 (function(){
   var db = window.db || (window.firebase ? firebase.database() : null);
   if(!db) return;
   var REF = db.ref('uca_sync_v2');
   var aplicando = false;
-  var ultimaFecha = 0;
   var timerPub = null;
+  var ultimoEnviado = '';
   var CODS = ['1001135','1001273','1001277','1007119'];
   try{ db.ref('sync_total').remove(); }catch(e){}
 
-  function leerTransito(){
-    // 1. El dato real esta en localStorage
-    var v = localStorage.getItem('transito_uca');
-    if(v !== null && v !== '') return v;
-    // 2. Respaldo: busca el input por texto
+  function buscarInputTransito(){
     var todos = Array.from(document.querySelectorAll('input'));
-    var t = todos.find(function(inp){
+    return todos.find(function(inp){
       var txt = '';
       var el = inp;
       for(var i=0;i<4 && el;i++){ txt += ' ' + (el.parentElement ? el.parentElement.textContent : ''); el = el.parentElement; }
       return txt.toUpperCase().includes('TRANSITO');
-    });
-    return t ? t.value : '';
+    }) || null;
+  }
+  function leerTransito(){
+    // 1. Primero el cuadro visible (es lo que acabas de escribir)
+    var t = buscarInputTransito();
+    if(t && t.value !== '' && t.value !== null) return t.value;
+    // 2. Si no, el localStorage
+    var v = localStorage.getItem('transito_uca');
+    return v !== null ? v : '';
   }
   function leerInputs(){
     var mb = document.getElementById('mb52Original');
@@ -1335,14 +1338,18 @@ const db = firebase.database();
     if(aplicando) return;
     clearTimeout(timerPub);
     timerPub = setTimeout(function(){
-      var dato = { inputs: leerInputs(), transito: leerTransito(), fecha: Date.now() };
-      ultimaFecha = dato.fecha;
+      var dato = { inputs: leerInputs(), transito: leerTransito() };
+      var firma = JSON.stringify(dato);
+      if(firma === ultimoEnviado) return; // no reenviar lo mismo
+      ultimoEnviado = firma;
       REF.set(dato);
     }, 300);
   }
   function aplicar(dato){
-    if(!dato || !dato.fecha || dato.fecha <= ultimaFecha) return;
-    ultimaFecha = dato.fecha;
+    if(!dato) return;
+    var firma = JSON.stringify({inputs: dato.inputs, transito: dato.transito});
+    if(firma === ultimoEnviado) return; // ya lo tengo, no hago loop
+    ultimoEnviado = firma;
     aplicando = true;
     try{
       var mb = document.getElementById('mb52Original');
@@ -1354,51 +1361,30 @@ const db = firebase.database();
           if(dato.inputs[cod] !== undefined && inp.value !== String(dato.inputs[cod])) inp.value = dato.inputs[cod];
         });
       }
-      // TRÁNSITO: actualiza localStorage (que es la fuente real) + el cuadro
       if(dato.transito !== undefined && dato.transito !== ''){
         localStorage.setItem('transito_uca', String(dato.transito));
-        // Actualiza el cuadro visible si existe
-        var todos = Array.from(document.querySelectorAll('input'));
-        todos.forEach(function(inp){
-          var txt = '';
-          var el = inp;
-          for(var i=0;i<4 && el;i++){ txt += ' ' + (el.parentElement ? el.parentElement.textContent : ''); el = el.parentElement; }
-          if(txt.toUpperCase().includes('TRANSITO')) inp.value = dato.transito;
-        });
-        // Si tu codigo usa variable global, actualizala
+        var t = buscarInputTransito();
+        if(t) t.value = dato.transito;
         try{ window.transitoUCA = Number(dato.transito); }catch(e){}
       }
       if(typeof window.enviarAUCAPro === 'function') window.enviarAUCAPro();
       if(typeof window.renderUCA === 'function') window.renderUCA();
-      // Fuerza refresco de la vista UCA
-      if(typeof window.renderUCAActual === 'function') window.renderUCAActual();
     }catch(e){}
     setTimeout(function(){ aplicando = false; }, 400);
   }
 
   REF.on('value', function(snap){ aplicar(snap.val()); });
-
-  // Escucha TODO: input + cambio de localStorage
   document.addEventListener('input', publicar);
   document.addEventListener('change', publicar);
-  window.addEventListener('storage', publicar);
+  document.addEventListener('keyup', publicar);
+  document.addEventListener('blur', publicar, true);
 
-  // Intercepta cuando tu codigo hace localStorage.setItem('transito_uca', ...)
   var origSet = localStorage.setItem;
   localStorage.setItem = function(k,v){
     var r = origSet.apply(this, arguments);
     if(k === 'transito_uca') publicar();
     return r;
   };
-
-  setTimeout(function(){
-    var actual = window.enviarAUCAPro;
-    if(actual && !actual.__syncV4){
-      var fn = function(){ var r = actual.apply(this, arguments); publicar(); return r; };
-      fn.__syncV4 = true;
-      window.enviarAUCAPro = fn;
-    }
-  }, 1500);
 })();
 </script>
 </body>
