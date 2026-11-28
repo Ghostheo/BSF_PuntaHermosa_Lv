@@ -1294,7 +1294,7 @@ const db = firebase.database();
 })();
 </script>
 <script>
-// ===== SYNC UNICO V5 - SIN RELOJ, SOLO CONTENIDO =====
+// ===== SYNC V6 - NO LLAMA A enviarAUCAPro PARA TRANSITO =====
 (function(){
   var db = window.db || (window.firebase ? firebase.database() : null);
   if(!db) return;
@@ -1305,7 +1305,7 @@ const db = firebase.database();
   var CODS = ['1001135','1001273','1001277','1007119'];
   try{ db.ref('sync_total').remove(); }catch(e){}
 
-  function buscarInputTransito(){
+  function buscarTransito(){
     var todos = Array.from(document.querySelectorAll('input'));
     return todos.find(function(inp){
       var txt = '';
@@ -1315,10 +1315,8 @@ const db = firebase.database();
     }) || null;
   }
   function leerTransito(){
-    // 1. Primero el cuadro visible (es lo que acabas de escribir)
-    var t = buscarInputTransito();
-    if(t && t.value !== '' && t.value !== null) return t.value;
-    // 2. Si no, el localStorage
+    var t = buscarTransito();
+    if(t && t.value !== '' ) return t.value;
     var v = localStorage.getItem('transito_uca');
     return v !== null ? v : '';
   }
@@ -1340,7 +1338,7 @@ const db = firebase.database();
     timerPub = setTimeout(function(){
       var dato = { inputs: leerInputs(), transito: leerTransito() };
       var firma = JSON.stringify(dato);
-      if(firma === ultimoEnviado) return; // no reenviar lo mismo
+      if(firma === ultimoEnviado) return;
       ultimoEnviado = firma;
       REF.set(dato);
     }, 300);
@@ -1348,7 +1346,7 @@ const db = firebase.database();
   function aplicar(dato){
     if(!dato) return;
     var firma = JSON.stringify({inputs: dato.inputs, transito: dato.transito});
-    if(firma === ultimoEnviado) return; // ya lo tengo, no hago loop
+    if(firma === ultimoEnviado) return;
     ultimoEnviado = firma;
     aplicando = true;
     try{
@@ -1360,17 +1358,34 @@ const db = firebase.database();
           var cod = inp.getAttribute('data-cod') || CODS[i];
           if(dato.inputs[cod] !== undefined && inp.value !== String(dato.inputs[cod])) inp.value = dato.inputs[cod];
         });
+        if(typeof window.enviarAUCAPro === 'function') window.enviarAUCAPro();
       }
+      // TRANSITO: lo importante es disparar el evento original, NO llamar a enviarAUCAPro
       if(dato.transito !== undefined && dato.transito !== ''){
+        var t = buscarTransito();
+        if(t){
+          t.focus();
+          t.value = String(dato.transito);
+          // Esto hace que tu codigo original actualice su variable interna transitoUCA
+          t.dispatchEvent(new Event('input', {bubbles:true}));
+          t.dispatchEvent(new Event('change', {bubbles:true}));
+          t.dispatchEvent(new KeyboardEvent('keyup', {bubbles:true}));
+          t.blur();
+        }
         localStorage.setItem('transito_uca', String(dato.transito));
-        var t = buscarInputTransito();
-        if(t) t.value = dato.transito;
-        try{ window.transitoUCA = Number(dato.transito); }catch(e){}
+        // Reintento a los 500ms por si el render lo borro
+        setTimeout(function(){
+          var t2 = buscarTransito();
+          if(t2 && t2.value !== String(dato.transito)){
+            t2.value = String(dato.transito);
+            t2.dispatchEvent(new Event('input', {bubbles:true}));
+            t2.dispatchEvent(new Event('change', {bubbles:true}));
+          }
+        }, 500);
       }
-      if(typeof window.enviarAUCAPro === 'function') window.enviarAUCAPro();
-      if(typeof window.renderUCA === 'function') window.renderUCA();
+      if(typeof window.renderUCA === 'function') setTimeout(window.renderUCA, 600);
     }catch(e){}
-    setTimeout(function(){ aplicando = false; }, 400);
+    setTimeout(function(){ aplicando = false; }, 800);
   }
 
   REF.on('value', function(snap){ aplicar(snap.val()); });
@@ -1378,7 +1393,6 @@ const db = firebase.database();
   document.addEventListener('change', publicar);
   document.addEventListener('keyup', publicar);
   document.addEventListener('blur', publicar, true);
-
   var origSet = localStorage.setItem;
   localStorage.setItem = function(k,v){
     var r = origSet.apply(this, arguments);
