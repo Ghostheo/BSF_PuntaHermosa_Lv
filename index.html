@@ -1401,5 +1401,28 @@ const db = firebase.database();
   window.buscarTransitoV7 = buscarTransito;
 })();
 </script>
+<!-- MB52 - CODIGO NUEVO 1001553 - NO TOCAR LOS DEMAS -->
+<script>
+  // Agregar fila BONLE al MB52 sin cambiar totales
+  document.addEventListener("DOMContentLoaded", function() {
+    const tabla = document.querySelector("table tbody") || document.querySelector("table");
+    if (!tabla) return;
+    if (document.getElementById("row-1001553")) return;
+
+    const fila = document.createElement("tr");
+    fila.id = "row-1001553";
+    fila.innerHTML = `
+      <td>1001553</td>
+      <td>BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK</td>
+      <td>24 UND X CAJA</td>
+      <td>60 CAJAS X PALLET</td>
+      <td>1440 UND X PALLET</td>
+      <td>0</td>
+      <td>0</td>
+      <td></td>
+    `;
+    tabla.appendChild(fila);
+  });
+</script>
 </body>
 </html>
