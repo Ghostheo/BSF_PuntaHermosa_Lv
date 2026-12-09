@@ -1443,43 +1443,65 @@ const db = firebase.database();
     // Poner valores en 0 al inicio
     clon.querySelectorAll("*
 <script>
-// === PARCHE FINAL BONLE - MANDA SOBRE TODO ===
+// === PARCHE BONLE V2 - NO LO BORRA FIREBASE ===
 (function(){
-  // 1. Config correcta y con BONLE
-  var CORRECTO = [
-    {codigo:'1001135',descripcion:'GLORIA LECHE REC. ENTERA 170GRX48U',cajasPorPallet:80,undPorCaja:48},
-    {codigo:'1001273',descripcion:'GLORIA LECHE REC. ENTERA 390GR BANDEJX24U',cajasPorPallet:88,undPorCaja:24},
-    {codigo:'1001277',descripcion:'GLORIA LECHE REC. ENTERA 390GR X 6-8PK',cajasPorPallet:40,undPorCaja:48},
-    {codigo:'1007119',descripcion:'GLORIA PANETON TRADICIONAL 900GR X 6 UND',cajasPorPallet:40,undPorCaja:6},
-    {codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24}
-  ];
-  window.ucaConfig = CORRECTO;
-  // Esto evita que los parches viejos lo vuelvan a cambiar
-  try{ fetch('https://bsf-puntahermosalv-default-rtdb.firebaseio.com/uca_config.json',{method:'PUT',body:JSON.stringify(CORRECTO)}); }catch(e){}
+  var BONLE = {codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24};
 
-  // 2. MB52 ahora lee los 5, no 4
-  // El calculo de MB52 usa ucaConfig, al ya tener 5, BONLE ya cuenta.
+  function asegurarBONLE(){
+    if(!window.ucaConfig) return;
+    var tiene = window.ucaConfig.some(function(c){ return String(c.codigo)==='1001553'; });
+    if(!tiene) window.ucaConfig.push(BONLE);
+    // Corrige los 2 que siempre se dañan
+    window.ucaConfig.forEach(function(c){
+      if(String(c.codigo)==='1001277'){ c.cajasPorPallet=40; c.undPorCaja=48; }
+      if(String(c.codigo)==='1007119'){ c.cajasPorPallet=40; c.undPorCaja=6; }
+    });
+  }
+  asegurarBONLE();
+  // Cada 1 seg vuelve a asegurar, asi Firebase no lo borra
+  setInterval(asegurarBONLE, 1000);
 
-  // 3. UCA ahora muestra NAVE 4 BONLE
-  var origRender = window.renderUCA;
+  // 1. CREAR FILA BONLE EN MB52 CLONANDO LA DE PANETON
+  function crearFilaBONLE(){
+    if(document.querySelector('[data-cod="1001553"]')) return;
+    var inputs = document.querySelectorAll('#mb52Original input[data-cod]');
+    if(!inputs.length) return;
+    // Busca la fila de paneton
+    var filaPan = inputs[3].closest('div');
+    if(!filaPan) return;
+    var clon = filaPan.cloneNode(true);
+    var inp = clon.querySelector('input');
+    if(inp){ inp.setAttribute('data-cod','1001553'); inp.value=''; inp.id=''; }
+    // Cambia textos
+    clon.innerHTML = clon.innerHTML.replaceAll('1007119','1001553').replaceAll('PANETON','BONLE').replaceAll('Panet','BONLE').replaceAll('40 cj/pallet','60 cj/pallet');
+    // Cambia los IDs de los resultados p-, cj-, u-, est-
+    clon.querySelectorAll('[id]').forEach(function(el){
+      el.id = el.id.replace('1007119','1001553');
+    });
+    filaPan.parentNode.appendChild(clon);
+    // Hace que al escribir recalcule
+    if(inp) inp.addEventListener('input', function(){ if(typeof calcMB52Pro==='function') calcMB52Pro(); });
+  }
+  setTimeout(crearFilaBONLE, 1000);
+  setTimeout(crearFilaBONLE, 2500);
+  setTimeout(crearFilaBONLE, 4000);
+
+  // 2. AGREGAR NAVE 4 EN UCA CADA VEZ QUE SE DIBUJA
+  var orig = window.renderUCA;
   window.renderUCA = function(){
-    // Primero deja que dibuje las 3 de siempre
-    if(origRender) origRender();
-    // Ahora agregamos la fila BONLE si no existe
+    if(orig) orig();
     var tb = document.getElementById('tbodyUCA');
     if(!tb || tb.querySelector('[data-nave="BONLE"]')) return;
-    // Calcula BONLE desde inventario
-    var stockBonle = 0;
-    try{ Object.values(window.inventario||{}).forEach(function(it){ if(String(it.codigo)==='1001553') stockBonle += parseInt(it.pallets)||0; }); }catch(e){}
-    // Si hay MB52 enviado, usa ese tambien
+    var stock = 0;
+    try{ Object.values(window.inventario||{}).forEach(function(it){ if(String(it.codigo)==='1001553') stock += parseInt(it.pallets)||0; }); }catch(e){}
     if(window.__mb52Result && window.__mb52Result['1001553']){
       var r = window.__mb52Result['1001553'];
-      stockBonle = (r.pallets||0) + ((r.cajas||0)>0?1:0);
+      stock = (r.pallets||0) + ((r.cajas||0)>0?1:0);
     }
     var tr = document.createElement('tr');
     tr.setAttribute('data-nave','BONLE');
     tr.className = 'border-b';
-    tr.innerHTML = '<td class="p-2.5 text-center font-black">NAVE 4</td><td class="p-2.5 text-center">ABARROTES</td><td class="p-2.5 text-center"><span class="px-2 py-1 rounded-full font-black text-[11px] border bg-purple-100 text-purple-800">BONLE</span></td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center font-black" style="background:#0C2340;color:#FACC15;font-size:20px;border-radius:12px">'+stockBonle+'</td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center"><span class="px-2 py-1 rounded-full text-[11px] font-black bg-green-600 text-white">OK</span></td>';
+    tr.innerHTML = '<td class="p-2.5 text-center font-black">NAVE 4</td><td class="p-2.5 text-center">ABARROTES</td><td class="p-2.5 text-center"><span class="px-2 py-1 rounded-full font-black text-[11px] border bg-purple-100 text-purple-800">BONLE</span></td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center font-black" style="background:#0C2340;color:#FACC15;font-size:20px;border-radius:12px">'+stock+'</td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center"><span class="px-2 py-1 rounded-full text-[11px] font-black bg-green-600 text-white">OK</span></td>';
     tb.appendChild(tr);
   };
 })();
