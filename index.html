@@ -1442,5 +1442,47 @@ const db = firebase.database();
     }
     // Poner valores en 0 al inicio
     clon.querySelectorAll("*
+<script>
+// === PARCHE FINAL BONLE - MANDA SOBRE TODO ===
+(function(){
+  // 1. Config correcta y con BONLE
+  var CORRECTO = [
+    {codigo:'1001135',descripcion:'GLORIA LECHE REC. ENTERA 170GRX48U',cajasPorPallet:80,undPorCaja:48},
+    {codigo:'1001273',descripcion:'GLORIA LECHE REC. ENTERA 390GR BANDEJX24U',cajasPorPallet:88,undPorCaja:24},
+    {codigo:'1001277',descripcion:'GLORIA LECHE REC. ENTERA 390GR X 6-8PK',cajasPorPallet:40,undPorCaja:48},
+    {codigo:'1007119',descripcion:'GLORIA PANETON TRADICIONAL 900GR X 6 UND',cajasPorPallet:40,undPorCaja:6},
+    {codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24}
+  ];
+  window.ucaConfig = CORRECTO;
+  // Esto evita que los parches viejos lo vuelvan a cambiar
+  try{ fetch('https://bsf-puntahermosalv-default-rtdb.firebaseio.com/uca_config.json',{method:'PUT',body:JSON.stringify(CORRECTO)}); }catch(e){}
+
+  // 2. MB52 ahora lee los 5, no 4
+  // El calculo de MB52 usa ucaConfig, al ya tener 5, BONLE ya cuenta.
+
+  // 3. UCA ahora muestra NAVE 4 BONLE
+  var origRender = window.renderUCA;
+  window.renderUCA = function(){
+    // Primero deja que dibuje las 3 de siempre
+    if(origRender) origRender();
+    // Ahora agregamos la fila BONLE si no existe
+    var tb = document.getElementById('tbodyUCA');
+    if(!tb || tb.querySelector('[data-nave="BONLE"]')) return;
+    // Calcula BONLE desde inventario
+    var stockBonle = 0;
+    try{ Object.values(window.inventario||{}).forEach(function(it){ if(String(it.codigo)==='1001553') stockBonle += parseInt(it.pallets)||0; }); }catch(e){}
+    // Si hay MB52 enviado, usa ese tambien
+    if(window.__mb52Result && window.__mb52Result['1001553']){
+      var r = window.__mb52Result['1001553'];
+      stockBonle = (r.pallets||0) + ((r.cajas||0)>0?1:0);
+    }
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-nave','BONLE');
+    tr.className = 'border-b';
+    tr.innerHTML = '<td class="p-2.5 text-center font-black">NAVE 4</td><td class="p-2.5 text-center">ABARROTES</td><td class="p-2.5 text-center"><span class="px-2 py-1 rounded-full font-black text-[11px] border bg-purple-100 text-purple-800">BONLE</span></td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center font-black" style="background:#0C2340;color:#FACC15;font-size:20px;border-radius:12px">'+stockBonle+'</td><td class="p-2.5 text-center font-bold">0</td><td class="p-2.5 text-center"><span class="px-2 py-1 rounded-full text-[11px] font-black bg-green-600 text-white">OK</span></td>';
+    tb.appendChild(tr);
+  };
+})();
+</script>
 </body>
 </html>
