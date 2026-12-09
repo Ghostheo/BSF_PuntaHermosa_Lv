@@ -1401,26 +1401,30 @@ const db = firebase.database();
   window.buscarTransitoV7 = buscarTransito;
 })();
 </script>
-<!-- MB52 - 1001553 - PEGAR ANTES DE </body> -->
+<!-- FIX MB52 - 1001553 DESCRIPCION - PEGAR ANTES DE </body> -->
 <script>
 (function(){
-  function agregar(){
-    if(document.body.innerText.includes("1001553")) return;
-    // Busca la tarjeta del Panetón para clonarla
-    const todos = [...document.querySelectorAll("*")];
-    const paneton = todos.find(e => e.children.length === 0 && e.textContent.trim() === "1007119");
-    if(!paneton) return;
-    let card = paneton;
-    for(let i=0;i<6;i++){ if(card.parentElement) card = card.parentElement; }
-    const clon = card.cloneNode(true);
-    clon.innerHTML = clon.innerHTML.replaceAll("1007119", "1001553")
-      .replaceAll("PANETON", "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK")
-      .replaceAll("GLORIA PANETON TRADICIONAL 900GR X 6 UND", "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK");
-    // Poner 24 x 60 x 1440 si hay números
-    card.parentElement.appendChild(clon);
+  function arreglar(){
+    const codeEl = [...document.querySelectorAll("*")].find(e => e.children.length===0 && e.textContent.trim()==="1001553");
+    if(!codeEl) return;
+    let fila = codeEl;
+    for(let i=0;i<5;i++){ fila = fila.parentElement; if(!fila) return; if(fila.querySelector("input")) break; }
+
+    // Cambiar TODOS los textos dentro de la fila clonada
+    const walker = document.createTreeWalker(fila, NodeFilter.SHOW_TEXT);
+    let nodo;
+    while(nodo = walker.nextNode()){
+      if(nodo.nodeValue.includes("PANETON")) nodo.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
+      if(nodo.nodeValue.includes("GLORIA PANETON")) nodo.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
+      if(nodo.nodeValue.includes("TRADICIONAL 900GR")) nodo.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
+      if(nodo.nodeValue.includes("40 cj/pallet")) nodo.nodeValue = nodo.nodeValue.replace("40 cj/pallet • 6 und/cj", "60 cj/pallet • 24 und/cj");
+    }
+    // También por si está en placeholder o value
+    fila.querySelectorAll("input").forEach(inp => {
+      if(inp.placeholder && inp.placeholder.includes("PANETON")) inp.placeholder = "BONLE CRECIMIENTO";
+    });
   }
-  setInterval(agregar, 800);
-  document.addEventListener("DOMContentLoaded", agregar);
+  setInterval(arreglar, 1000);
 })();
 </script>
 </body>
