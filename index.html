@@ -1401,47 +1401,6 @@ const db = firebase.database();
   window.buscarTransitoV7 = buscarTransito;
 })();
 </script>
-<!-- MB52 + UCA - BONLE UHT APARTE - PEGAR ANTES DE </body> -->
-<script>
-(function(){
-  function crearFilaMB52(){
-    if(document.body.innerText.includes("1001553") && document.querySelector('[data-codigo="1001553"]')) return;
-    const codeEl = [...document.querySelectorAll("*")].find(e => e.children.length===0 && e.textContent.trim()==="1007119");
-    if(!codeEl) return;
-    let fila = codeEl;
-    for(let i=0;i<5;i++){ fila = fila.parentElement; if(!fila) return; if(fila.querySelector("input")) break; }
-    if(fila.parentElement.querySelector('[data-codigo="1001553"]')) return;
-    const clon = fila.cloneNode(true);
-    clon.setAttribute("data-codigo","1001553");
-    const w = document.createTreeWalker(clon, NodeFilter.SHOW_TEXT);
-    let n; while(n = w.nextNode()){
-      if(n.nodeValue.includes("PANETON") || n.nodeValue.includes("TRADICIONAL") || n.nodeValue.includes("GLORIA PANETON")) n.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
-      if(n.nodeValue.includes("1007119")) n.nodeValue = n.nodeValue.replaceAll("1007119","1001553");
-      if(n.nodeValue.includes("40 cj/pallet")) n.nodeValue = "60 cj/pallet • 24 und/cj";
-    }
-    const inp = clon.querySelector("input"); if(inp) inp.value = "";
-    fila.parentElement.appendChild(clon);
-  }
-
-  function crearBONLE_UHT(){
-    // Ya existe BONLE UHT abajo?
-    if(document.body.innerText.includes("BONLE UHT")) return;
-    // Buscar bloque PANETON en UCA (el que dice PANETON = 1007119)
-    const panetonUCA = [...document.querySelectorAll("*")].find(e => e.children.length===0 && e.textContent.includes("PANETON = 1007119"));
-    if(!panetonUCA) return;
-    // Subir hasta el bloque de la nave / fila de UCA
-    let bloque = panetonUCA;
-    for(let i=0;i<4;i++){ bloque = bloque.parentElement; if(!bloque) return; }
-    const clon = bloque.cloneNode(true);
-    clon.setAttribute("data-uca","BONLE-UHT");
-    const w = document.createTreeWalker(clon, NodeFilter.SHOW_TEXT);
-    let n; while(n = w.nextNode()){
-      if(n.nodeValue.includes("PANETON")) n.nodeValue = "BONLE UHT";
-      if(n.nodeValue.includes("1007119")) n.nodeValue = n.nodeValue.replaceAll("1007119","1001553");
-      if(n.nodeValue.includes("152 pallets")) n.nodeValue = n.nodeValue.replace("152 pallets","0 pallets");
-    }
-    // Poner valores en 0 al inicio
-    clon.querySelectorAll("*
 <script>
 // === PARCHE BONLE V2 - NO LO BORRA FIREBASE ===
 (function(){
