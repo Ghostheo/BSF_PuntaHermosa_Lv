@@ -1401,31 +1401,46 @@ const db = firebase.database();
   window.buscarTransitoV7 = buscarTransito;
 })();
 </script>
-<!-- FIX MB52 - 1001553 DESCRIPCION - PEGAR ANTES DE </body> -->
+<!-- MB52 + UCA - BONLE UHT APARTE - PEGAR ANTES DE </body> -->
 <script>
 (function(){
-  function arreglar(){
-    const codeEl = [...document.querySelectorAll("*")].find(e => e.children.length===0 && e.textContent.trim()==="1001553");
+  function crearFilaMB52(){
+    if(document.body.innerText.includes("1001553") && document.querySelector('[data-codigo="1001553"]')) return;
+    const codeEl = [...document.querySelectorAll("*")].find(e => e.children.length===0 && e.textContent.trim()==="1007119");
     if(!codeEl) return;
     let fila = codeEl;
     for(let i=0;i<5;i++){ fila = fila.parentElement; if(!fila) return; if(fila.querySelector("input")) break; }
-
-    // Cambiar TODOS los textos dentro de la fila clonada
-    const walker = document.createTreeWalker(fila, NodeFilter.SHOW_TEXT);
-    let nodo;
-    while(nodo = walker.nextNode()){
-      if(nodo.nodeValue.includes("PANETON")) nodo.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
-      if(nodo.nodeValue.includes("GLORIA PANETON")) nodo.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
-      if(nodo.nodeValue.includes("TRADICIONAL 900GR")) nodo.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
-      if(nodo.nodeValue.includes("40 cj/pallet")) nodo.nodeValue = nodo.nodeValue.replace("40 cj/pallet • 6 und/cj", "60 cj/pallet • 24 und/cj");
+    if(fila.parentElement.querySelector('[data-codigo="1001553"]')) return;
+    const clon = fila.cloneNode(true);
+    clon.setAttribute("data-codigo","1001553");
+    const w = document.createTreeWalker(clon, NodeFilter.SHOW_TEXT);
+    let n; while(n = w.nextNode()){
+      if(n.nodeValue.includes("PANETON") || n.nodeValue.includes("TRADICIONAL") || n.nodeValue.includes("GLORIA PANETON")) n.nodeValue = "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK";
+      if(n.nodeValue.includes("1007119")) n.nodeValue = n.nodeValue.replaceAll("1007119","1001553");
+      if(n.nodeValue.includes("40 cj/pallet")) n.nodeValue = "60 cj/pallet • 24 und/cj";
     }
-    // También por si está en placeholder o value
-    fila.querySelectorAll("input").forEach(inp => {
-      if(inp.placeholder && inp.placeholder.includes("PANETON")) inp.placeholder = "BONLE CRECIMIENTO";
-    });
+    const inp = clon.querySelector("input"); if(inp) inp.value = "";
+    fila.parentElement.appendChild(clon);
   }
-  setInterval(arreglar, 1000);
-})();
-</script>
+
+  function crearBONLE_UHT(){
+    // Ya existe BONLE UHT abajo?
+    if(document.body.innerText.includes("BONLE UHT")) return;
+    // Buscar bloque PANETON en UCA (el que dice PANETON = 1007119)
+    const panetonUCA = [...document.querySelectorAll("*")].find(e => e.children.length===0 && e.textContent.includes("PANETON = 1007119"));
+    if(!panetonUCA) return;
+    // Subir hasta el bloque de la nave / fila de UCA
+    let bloque = panetonUCA;
+    for(let i=0;i<4;i++){ bloque = bloque.parentElement; if(!bloque) return; }
+    const clon = bloque.cloneNode(true);
+    clon.setAttribute("data-uca","BONLE-UHT");
+    const w = document.createTreeWalker(clon, NodeFilter.SHOW_TEXT);
+    let n; while(n = w.nextNode()){
+      if(n.nodeValue.includes("PANETON")) n.nodeValue = "BONLE UHT";
+      if(n.nodeValue.includes("1007119")) n.nodeValue = n.nodeValue.replaceAll("1007119","1001553");
+      if(n.nodeValue.includes("152 pallets")) n.nodeValue = n.nodeValue.replace("152 pallets","0 pallets");
+    }
+    // Poner valores en 0 al inicio
+    clon.querySelectorAll("*
 </body>
 </html>
