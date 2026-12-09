@@ -1401,28 +1401,27 @@ const db = firebase.database();
   window.buscarTransitoV7 = buscarTransito;
 })();
 </script>
-<!-- MB52 - CODIGO NUEVO 1001553 - NO TOCAR LOS DEMAS -->
+<!-- MB52 - 1001553 - PEGAR ANTES DE </body> -->
 <script>
-  // Agregar fila BONLE al MB52 sin cambiar totales
-  document.addEventListener("DOMContentLoaded", function() {
-    const tabla = document.querySelector("table tbody") || document.querySelector("table");
-    if (!tabla) return;
-    if (document.getElementById("row-1001553")) return;
-
-    const fila = document.createElement("tr");
-    fila.id = "row-1001553";
-    fila.innerHTML = `
-      <td>1001553</td>
-      <td>BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK</td>
-      <td>24 UND X CAJA</td>
-      <td>60 CAJAS X PALLET</td>
-      <td>1440 UND X PALLET</td>
-      <td>0</td>
-      <td>0</td>
-      <td></td>
-    `;
-    tabla.appendChild(fila);
-  });
+(function(){
+  function agregar(){
+    if(document.body.innerText.includes("1001553")) return;
+    // Busca la tarjeta del Panetón para clonarla
+    const todos = [...document.querySelectorAll("*")];
+    const paneton = todos.find(e => e.children.length === 0 && e.textContent.trim() === "1007119");
+    if(!paneton) return;
+    let card = paneton;
+    for(let i=0;i<6;i++){ if(card.parentElement) card = card.parentElement; }
+    const clon = card.cloneNode(true);
+    clon.innerHTML = clon.innerHTML.replaceAll("1007119", "1001553")
+      .replaceAll("PANETON", "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK")
+      .replaceAll("GLORIA PANETON TRADICIONAL 900GR X 6 UND", "BONLE CRECIMIENTO MEZ. LAC. 480 g - 6PK");
+    // Poner 24 x 60 x 1440 si hay números
+    card.parentElement.appendChild(clon);
+  }
+  setInterval(agregar, 800);
+  document.addEventListener("DOMContentLoaded", agregar);
+})();
 </script>
 </body>
 </html>
