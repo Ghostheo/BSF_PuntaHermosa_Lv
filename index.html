@@ -1601,5 +1601,66 @@ window.enviarAUCAPro=function(){
 };
 })();
 </script>
+<script>
+// === BONLE V7.1 ARREGLO TOTAL + SYNC REAL ===
+(function(){
+function DB(){ try{ return firebase.database(); }catch(e){ return null; } }
+// 1. TOTAL GENERAL con índices correctos (tiene celda unida)
+setInterval(function(){
+ var tb=document.getElementById('tbodyUCA'); if(!tb) return;
+ var total=null; tb.querySelectorAll('tr').forEach(function(tr){ if(tr.textContent.includes('TOTAL GENERAL')) total=tr; });
+ if(!total) return;
+ var sumNom=0,sum95=0,sumStock=0,sumLib=0;
+ tb.querySelectorAll('tr').forEach(function(tr){
+  if(tr===total) return; var c=tr.querySelectorAll('td'); if(c.length<7) return;
+  var nom=c[3].querySelector('input')?parseFloat(c[3].querySelector('input').value)||0:parseFloat(c[3].textContent)||0;
+  sumNom+=nom; sum95+=parseFloat(String(c[4].textContent).replace(',',''))||0; sumStock+=parseFloat(String(c[5].textContent).replace(',',''))||0; sumLib+=parseFloat(String(c[6].textContent).replace(',',''))||0;
+ });
+ var ct=total.querySelectorAll('td'); // ct[0]=TOTAL GENERAL unido, ct[1]=NOM, ct[2]=95%, ct[3]=STOCK, ct[4]=LIBRES, ct[5]=%
+ if(ct[1]) ct[1].textContent=sumNom.toLocaleString('en-US');
+ if(ct[2]) ct[2].textContent=sum95.toLocaleString('en-US',{minimumFractionDigits:1});
+ if(ct[3]) ct[3].textContent=sumStock.toLocaleString('en-US');
+ if(ct[4]) ct[4].textContent=sumLib.toLocaleString('en-US',{minimumFractionDigits:1});
+ if(ct[5]) ct[5].textContent=(sumNom?Math.round(sumStock/sumNom*100):0)+'%';
+ // 2. Letrero verde que sí incluya BONLE
+ var msg=document.getElementById('mb52ProMsg');
+ var g=window.__mb52ParaUCA||{};
+ if(msg && g.bonle!==undefined) msg.textContent='✅ SINCRONIZADO PARA TODOS: EVAPORADA='+g.evap+' | PANETON='+g.pan+' | BONLE='+g.bonle+' | TOTAL='+(g.evap+g.pan+g.bonle);
+},1000);
+// 3. SYNC REAL con firebase.database(), no window.db
+function subirBONLE(){
+ try{
+  var db=DB(); if(!db) return;
+  var inp=document.querySelector('input[data-cod="1001553"]'); if(!inp) return;
+  db.ref('bsf_mb52_inputs').update({'1001553':inp.value||'', fecha:Date.now()});
+ }catch(e){}
+}
+document.addEventListener('input',function(e){ if(e.target && e.target.getAttribute && e.target.getAttribute('data-cod')==='1001553') subirBONLE(); });
+try{
+ var db=DB(); if(db){
+  db.ref('bsf_mb52_inputs').on('value',function(snap){
+   var nube=snap.val(); if(!nube || nube['1001553']===undefined) return;
+   var inp=document.querySelector('input[data-cod="1001553"]');
+   if(inp && inp.value!==String(nube['1001553'])){ inp.value=nube['1001553']; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  });
+ }
+}catch(e){}
+// 4. ENVIAR A UCA que sí guarde BONLE, aunque otro parche lo reescriba
+setInterval(function(){
+ if(window.__bonleEnviarParchado) return; window.__bonleEnviarParchado=true;
+ var orig=window.enviarAUCAPro;
+ window.enviarAUCAPro=function(){
+  if(orig) orig();
+  try{
+   var inp=document.querySelector('input[data-cod="1001553"]');
+   var tot=parseInt(inp?inp.value||'0':'0')||0; var pal=Math.floor(tot/1440), resto=tot-pal*1440, cj=Math.floor(resto/24); var ocup=pal+(cj>0?1:0);
+   var a=window.__mb52ParaUCA||{}; var data={evap:a.evap||0, pan:a.pan||0, bonle:ocup, total:(a.evap||0)+(a.pan||0)+ocup, fecha:Date.now(), por:'Luis Vallejo'};
+   window.__mb52ParaUCA=data; var db=DB(); if(db) db.ref('bsf/mb52ParaUCA').set(data);
+  }catch(e){}
+  window.__bonleEnviarParchado=false;
+ };
+},2000);
+})();
+</script>
 </body>
 </html>
