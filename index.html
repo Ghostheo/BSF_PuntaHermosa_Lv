@@ -1520,5 +1520,86 @@ setInterval(function(){
   }
 },1000);
 </script>
+<script>
+// === BONLE V7 SYNC FIREBASE ===
+(function(){
+var URL_CONFIG='https://bsf-puntahermosalv-default-rtdb.firebaseio.com/uca_config.json';
+var URL_CAP='https://bsf-puntahermosalv-default-rtdb.firebaseio.com/uca_capacidades.json';
+var BONLE={codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24};
+
+// 1. Meter BONLE en uca_config en Firebase, como los otros 4
+async function syncConfig(){
+ try{
+  var r=await fetch(URL_CONFIG); var d=await r.json();
+  if(Array.isArray(d) && !d.some(function(c){return String(c.codigo)==='1001553';})){
+   d.push(BONLE);
+   await fetch(URL_CONFIG,{method:'PUT',body:JSON.stringify(d)});
+  }
+  if(window.ucaConfig && !window.ucaConfig.some(function(c){return String(c.codigo)==='1001553';})) window.ucaConfig.push(BONLE);
+ }catch(e){}
+}
+syncConfig(); setInterval(syncConfig,5000);
+
+// 2. Meter nominal BONLE en uca_capacidades en Firebase
+async function syncCap(){
+ try{
+  var r=await fetch(URL_CAP); var d=await r.json()||{};
+  if(d.bonle===undefined){
+   d.bonle=parseInt(localStorage.getItem('bonle_uca_nominal')||'5000');
+   await fetch(URL_CAP,{method:'PUT',body:JSON.stringify(d)});
+  } else {
+   // si en Firebase hay otro valor más nuevo, usarlo acá
+   if(String(d.bonle)!==localStorage.getItem('bonle_uca_nominal')) localStorage.setItem('bonle_uca_nominal', String(d.bonle));
+  }
+ }catch(e){}
+}
+syncCap(); setInterval(syncCap,5000);
+
+// 3. Guardar lo que escribes en MB52 en bsf_mb52_inputs de Firebase
+function subirMB52(){
+ try{
+  var inp=document.querySelector('input[data-cod="1001553"]'); if(!inp || !window.db) return;
+  var datos={}; datos['1001553']=inp.value||''; datos.fecha=Date.now();
+  window.db.ref('bsf_mb52_inputs').update(datos);
+ }catch(e){}
+}
+document.addEventListener('input',function(e){
+ if(e.target && e.target.getAttribute && e.target.getAttribute('data-cod')==='1001553') subirMB52();
+});
+
+// 4. Escuchar Firebase: si otro celular escribe BONLE, que me llegue
+try{
+ if(window.db){
+  window.db.ref('bsf_mb52_inputs').on('value',function(snap){
+   var nube=snap.val(); if(!nube || nube['1001553']===undefined) return;
+   var inp=document.querySelector('input[data-cod="1001553"]');
+   if(inp && inp.value!==String(nube['1001553'])){ inp.value=nube['1001553']; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  });
+  window.db.ref('uca_capacidades').on('value',function(snap){
+   var d=snap.val(); if(!d || d.bonle===undefined) return;
+   if(String(d.bonle)!==localStorage.getItem('bonle_uca_nominal')){ localStorage.setItem('bonle_uca_nominal',String(d.bonle)); if(window.renderUCA) window.renderUCA(); }
+  });
+ }
+}catch(e){}
+
+// 5. Cuando tocas ENVIAR A UCA, que también mande BONLE en bsf/mb52ParaUCA
+var origEnviar=window.enviarAUCAPro;
+window.enviarAUCAPro=function(){
+ if(origEnviar) origEnviar();
+ try{
+  var inp=document.querySelector('input[data-cod="1001553"]');
+  var tot=parseInt(inp?inp.value||'0':'0')||0;
+  var pal=Math.floor(tot/1440), resto=tot-pal*1440, cj=Math.floor(resto/24);
+  var ocup=pal+(cj>0?1:0);
+  var actual=window.__mb52ParaUCA||{};
+  var data={evap:actual.evap||0, pan:actual.pan||0, bonle:ocup, total:(actual.evap||0)+(actual.pan||0)+ocup, fecha:Date.now(), por:'Luis Vallejo'};
+  window.__mb52ParaUCA=data;
+  if(window.db) window.db.ref('bsf/mb52ParaUCA').set(data);
+  var msg=document.getElementById('mb52ProMsg');
+  if(msg) msg.textContent='✅ SINCRONIZADO PARA TODOS: EVAPORADA='+data.evap+' | PANETON='+data.pan+' | BONLE='+data.bonle+' | TOTAL='+data.total;
+ }catch(e){}
+};
+})();
+</script>
 </body>
 </html>
