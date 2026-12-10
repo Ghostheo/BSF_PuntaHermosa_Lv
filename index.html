@@ -322,7 +322,7 @@ const UCA_URL="https://bsf-puntahermosalv-default-rtdb.firebaseio.com/uca_config
 const UCA_CAP_URL="https://bsf-puntahermosalv-default-rtdb.firebaseio.com/uca_capacidades.json";
 let inventario={},ucaConfig=[{codigo:'1001135',descripcion:'GLORIA LECHE REC. ENTERA 170GRX48U',cajasPorPallet:80,undPorCaja:48},{codigo:'1001273',descripcion:'GLORIA LECHE REC. ENTERA 390GR BANDEJX24U',cajasPorPallet:88,undPorCaja:24},{codigo:'1001277',descripcion:'GLORIA LECHE REC. ENTERA 390GR X 6-8PK',cajasPorPallet:72,undPorCaja:48},{codigo:'1007119',descripcion:'GLORIA PANETÓN TRADICIONAL 900GR X 6 UND',cajasPorPallet:60,undPorCaja:6}],invEditId=null;
 let invFiltroCodigo=null;
-let ucaCapacidades={evaporada:7092,paneton:36,agua:0};
+let ucaCapacidades={evaporada:4470,paneton:0,agua:0};
 // ===== UBICACIONES ORDENADAS A1-A47, B1-B47, P1-P47 - SOLO AGREGA, NO BORRA =====
 function normalizarUbic(u){u=String(u||'').trim().toUpperCase();let m=u.match(/^([ABPM])0*(\d+)$/);if(m) return m[1]+parseInt(m[2]); return u;}
 function listaOrdenadaUbicaciones(){let out=[];['A','B','P'].forEach(L=>{for(let i=1;i<=47;i++) out.push(L+i);});return out;}
@@ -709,8 +709,7 @@ function aplicarTransitoUCA(){
   let detSin = document.getElementById('uca-sin-transito-det');
   if(!detSin) return;
   let stock = parseInt((detSin.textContent || '').split('/')[0]) || 0;
-  let capacidad = parseFloat((document.getElementById('uca-sin-transito-det').textContent.split('/')[1] || '').replace(/[^0-9.]/g,'')) || 0;
-
+ let capacidad = parseFloat(((detSin.textContent || '').split('/')[1] || '').replace(/[^0-9.,]/g,'').replace(',','.')) || 0;
   let conTotal = stock + transitoUCA;
   let conPct = Math.round(conTotal / capacidad * 100);
 
@@ -840,9 +839,6 @@ document.addEventListener('input', crearEspejos);
     localStorage.removeItem('capacidad_fija');
     localStorage.removeItem('capacidad_nominal_fija');
     // 1. Corrige capacidades por fila
-    setCapacidadPorNave('NAVE 1', 7092);
-    setCapacidadPorNave('NAVE 2', 36);
-    setCapacidadPorNave('NAVE 3', 0);
     // 2. Tránsito en 0, no en 36
     setTransito(0);
   }
