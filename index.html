@@ -1402,40 +1402,64 @@ const db = firebase.database();
 })();
 </script>
 <script>
-// === PARCHE BONLE V4 ===
+// === PARCHE BONLE V5 ===
 (function(){
 var BONLE={codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24,capacidad:5000};
-function meterEnTodos(){
- Object.keys(window).forEach(function(k){
-  try{ var a=window[k]; if(Array.isArray(a) && a.some(function(c){return c&&String(c.codigo)==='1007119';})){ if(!a.some(function(c){return c&&String(c.codigo)==='1001553';})) a.push(JSON.parse(JSON.stringify(BONLE))); } }catch(e){}
- });
+function meter(){
  if(window.ucaConfig && !window.ucaConfig.some(function(c){return String(c.codigo)==='1001553';})) window.ucaConfig.push(BONLE);
 }
-meterEnTodos(); setInterval(meterEnTodos,800);
-function clonarMB52(){
- if(document.querySelector('input[data-cod="1001553"]')) return;
+meter(); setInterval(meter,1000);
+function arreglarMB52(){
  var inp=document.querySelector('input[data-cod="1007119"]'); if(!inp) return;
  var fila=inp; for(var i=0;i<8;i++){ if(!fila.parentElement) break; fila=fila.parentElement; if(fila.textContent.includes('PANET')) break; }
- if(!fila||!fila.textContent.includes('PANET')) return;
- var clon=fila.cloneNode(true);
- clon.innerHTML=clon.innerHTML.split('1007119').join('1001553').split('PANETÓN').join('BONLE').split('PANETON').join('BONLE');
- clon.querySelectorAll('input').forEach(function(x){ if(x.getAttribute('data-cod')==='1001553') x.value=''; });
- fila.parentNode.appendChild(clon);
+ if(!fila) return;
+ var clon=document.querySelector('[data-bonle="1"]');
+ if(!clon){
+  clon=fila.cloneNode(true); clon.setAttribute('data-bonle','1');
+  clon.innerHTML=clon.innerHTML.split('1007119').join('1001553');
+  // descripción completa correcta
+  clon.querySelectorAll('*').forEach(function(el){ if(el.children.length===0 && el.textContent.includes('PANET')) el.textContent='BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK'; if(el.children.length===0 && el.textContent.includes('40 cj/pallet')) el.textContent='60 cj/pallet • 24 und/cj'; });
+  var inp2=clon.querySelector('input[data-cod="1001553"]'); if(inp2){ inp2.value=''; 
+    inp2.addEventListener('input',function(){
+      var u=parseInt(inp2.value)||0; var pal=Math.floor(u/1440); var resto=u-pal*1440; var cj=Math.floor(resto/24); var und=resto-cj*24;
+      var cajas=clon.querySelectorAll('div'); 
+      // los 3 cuadritos PALLET | CAJAS | UND están en orden en la fila
+      var nums=clon.querySelectorAll('div'); var vals=[pal,cj,und];
+      // buscar los 3 cuadros por su posición: son los 3 divs con números después del input
+      var spans=[...clon.querySelectorAll('*')].filter(function(e){return e.children.length===0 && /^\d+$/.test(e.textContent.trim());});
+      // los últimos 3 números de la fila son pallet/cajas/und
+      if(spans.length>=3){ spans[spans.length-3].textContent=pal; spans[spans.length-2].textContent=cj; spans[spans.length-1].textContent=und; }
+      window.__mb52Result=window.__mb52Result||{}; window.__mb52Result['1001553']={pallets:pal,cajas:cj,unidades:u};
+      if(window.renderUCA) window.renderUCA();
+    });
+  }
+  fila.parentNode.insertBefore(clon, fila.nextSibling);
+  // pill arriba: 1 PALLET 1001553 = 1,440 UND
+  var pill=[...document.querySelectorAll('*')].find(function(e){return e.textContent.includes('1 PALLET 1007119');});
+  if(pill && !document.querySelector('[data-pill-bonle]')){ var p2=pill.cloneNode(true); p2.setAttribute('data-pill-bonle','1'); p2.textContent='✦ 1 PALLET 1001553 = 1,440 UND'; pill.parentNode.insertBefore(p2, pill.nextSibling); }
+ }
 }
-setTimeout(clonarMB52,1500); setTimeout(clonarMB52,3000); setInterval(clonarMB52,2000);
+setTimeout(arreglarMB52,1500); setInterval(arreglarMB52,2000);
 var orig=window.renderUCA;
 window.renderUCA=function(){
  if(orig) orig();
  var tb=document.getElementById('tbodyUCA'); if(!tb) return;
  var viejo=tb.querySelector('[data-nave="BONLE"]'); if(viejo) viejo.remove();
- var base=null; tb.querySelectorAll('tr').forEach(function(tr){ if(tr.textContent.includes('PANET')) base=tr; });
+ var base=null, totalRow=null;
+ tb.querySelectorAll('tr').forEach(function(tr){ if(tr.textContent.includes('PANET')) base=tr; if(tr.textContent.includes('TOTAL GENERAL')) totalRow=tr; });
  if(!base) return;
  var clon=base.cloneNode(true); clon.setAttribute('data-nave','BONLE');
  clon.innerHTML=clon.innerHTML.split('NAVE 2').join('NAVE 4').split('PANETÓN').join('BONLE').split('PANETON').join('BONLE');
- var cap=clon.querySelector('input'); if(cap){ cap.value=localStorage.getItem('uca_cap_BONLE')||'5000'; cap.style.color='#000'; cap.style.background='#FEF9C3'; cap.setAttribute('data-nave-cap','BONLE');
-  cap.addEventListener('change',function(){ localStorage.setItem('uca_cap_BONLE',cap.value); });
- }
- tb.appendChild(clon);
+ var stock=0; try{ if(window.__mb52Result&&window.__mb52Result['1001553']) stock=window.__mb52Result['1001553'].pallets||0; }catch(e){}
+ var cap=parseInt(localStorage.getItem('uca_cap_BONLE')||'5000');
+ var al95=(cap*0.95).toFixed(1); var libres=(al95-stock).toFixed(1); var porc=cap?Math.round(stock/cap*100):0;
+ var celdas=clon.querySelectorAll('td');
+ if(celdas[3]){ var ci=celdas[3].querySelector('input'); if(ci){ ci.value=cap; ci.style.color='#000'; ci.style.background='#FEF9C3'; ci.onchange=function(){ localStorage.setItem('uca_cap_BONLE',ci.value); if(window.renderUCA) window.renderUCA(); }; } else celdas[3].textContent=cap; }
+ if(celdas[4]) celdas[4].textContent=al95;
+ if(celdas[5]){ celdas[5].textContent=stock; celdas[5].style.background='#FACC15'; celdas[5].style.color='#000'; }
+ if(celdas[6]) celdas[6].textContent=libres;
+ if(celdas[7]) celdas[7].textContent=porc+'%';
+ if(totalRow) tb.insertBefore(clon,totalRow); else tb.appendChild(clon);
 };
 })();
 </script>
