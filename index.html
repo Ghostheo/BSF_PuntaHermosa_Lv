@@ -709,7 +709,7 @@ function aplicarTransitoUCA(){
   let detSin = document.getElementById('uca-sin-transito-det');
   if(!detSin) return;
   let stock = parseInt((detSin.textContent || '').split('/')[0]) || 0;
-  let capacidad = 6771.6;
+  let capacidad = parseFloat((document.getElementById('uca-sin-transito-det').textContent.split('/')[1] || '').replace(/[^0-9.]/g,'')) || 0;
 
   let conTotal = stock + transitoUCA;
   let conPct = Math.round(conTotal / capacidad * 100);
