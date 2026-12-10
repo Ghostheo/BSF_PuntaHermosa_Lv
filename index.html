@@ -1662,5 +1662,39 @@ setInterval(function(){
 },2000);
 })();
 </script>
+<script>
+// === BONLE V7.2 - QUE NO LO BORRE EL .set() VIEJO ===
+(function(){
+function DB(){ try{ return firebase.database(); }catch(e){ return null; } }
+// 1. Cada 2 segundos volver a subir BONLE, aunque el código viejo lo borre
+setInterval(function(){
+ try{
+  var db=DB(); if(!db) return;
+  var inp=document.querySelector('input[data-cod="1001553"]');
+  if(!inp || !inp.value) return;
+  // update, NO set, para no borrar los otros 4
+  db.ref('bsf_mb52_inputs').update({'1001553':inp.value, fecha:Date.now()});
+  // también el nominal
+  var cap=document.querySelector('[data-nave="BONLE"] input');
+  if(cap && cap.value) db.ref('uca_capacidades').update({bonle:parseInt(cap.value)||5000});
+ }catch(e){}
+},2000);
+// 2. En incógnito, escuchar y restaurar aunque llegue después
+try{
+ var db=DB(); if(db){
+  db.ref('bsf_mb52_inputs').on('value',function(snap){
+   var nube=snap.val(); if(!nube || nube['1001553']===undefined) return;
+   var inp=document.querySelector('input[data-cod="1001553"]');
+   if(inp && inp.value!==String(nube['1001553'])){ inp.value=nube['1001553']; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  });
+  db.ref('uca_capacidades').on('value',function(snap){
+   var d=snap.val(); if(!d || d.bonle===undefined) return;
+   localStorage.setItem('bonle_uca_nominal', String(d.bonle));
+   var ci=document.querySelector('[data-nave="BONLE"] input'); if(ci && document.activeElement!==ci) ci.value=d.bonle;
+  });
+ }
+}catch(e){}
+})();
+</script>
 </body>
 </html>
