@@ -1471,5 +1471,54 @@ setInterval(function(){ arreglarMB52(); arreglarUCA(); },1000);
 var orig=window.renderUCA; if(orig){ window.renderUCA=function(){ orig(); setTimeout(arreglarUCA,100); }; }
 })();
 </script>
+<script>
+// === BONLE ESTILO V6.1 ===
+setInterval(function(){
+  // 1. Color de BONLE en MB52 - morado como los demás
+  var clon=document.querySelector('[data-bonle="1"]');
+  if(clon){
+    clon.style.background='#F3E8FF';
+    clon.style.borderLeft='5px solid #9333EA';
+    clon.style.borderRadius='12px';
+    clon.style.marginTop='6px';
+  }
+  // 2. Pill de arriba que no se corte, que entre en la misma fila
+  var pill=document.querySelector('[data-pill-bonle]');
+  if(pill){
+    pill.style.whiteSpace='nowrap';
+    pill.style.fontSize='11px';
+    pill.style.padding='4px 8px';
+    // el contenedor de pills que no haga salto
+    var cont=pill.parentElement;
+    if(cont){ cont.style.display='flex'; cont.style.flexWrap='nowrap'; cont.style.overflowX='auto'; cont.style.gap='6px'; }
+  }
+  // 3. TOTAL GENERAL de UCA que sí sume NAVE 4
+  var tb=document.getElementById('tbodyUCA'); if(!tb) return;
+  var total=null, bonle=null;
+  tb.querySelectorAll('tr').forEach(function(tr){
+    if(tr.textContent.includes('TOTAL GENERAL')) total=tr;
+    if(tr.getAttribute('data-nave')==='BONLE') bonle=tr;
+  });
+  if(total && bonle){
+    // leer valores de cada nave y sumar
+    var sumNom=0, sum95=0, sumStock=0, sumLib=0;
+    tb.querySelectorAll('tr').forEach(function(tr){
+      if(tr===total || !tr.querySelectorAll('td').length) return;
+      var c=tr.querySelectorAll('td'); if(c.length<7) return;
+      var nom=c[3].querySelector('input')?parseFloat(c[3].querySelector('input').value)||0:parseFloat(c[3].textContent)||0;
+      var a95=parseFloat(c[4].textContent.replace(',',''))||0;
+      var st=parseFloat(c[5].textContent.replace(',',''))||0;
+      var lb=parseFloat(c[6].textContent.replace(',',''))||0;
+      sumNom+=nom; sum95+=a95; sumStock+=st; sumLib+=lb;
+    });
+    var ct=total.querySelectorAll('td');
+    if(ct[3]) ct[3].textContent=sumNom.toLocaleString('en-US');
+    if(ct[4]) ct[4].textContent=sum95.toLocaleString('en-US',{minimumFractionDigits:1});
+    if(ct[5]) ct[5].textContent=sumStock.toLocaleString('en-US');
+    if(ct[6]) ct[6].textContent=sumLib.toLocaleString('en-US',{minimumFractionDigits:1});
+    if(ct[7]) ct[7].textContent=(sumNom?Math.round(sumStock/sumNom*100):0)+'%';
+  }
+},1000);
+</script>
 </body>
 </html>
