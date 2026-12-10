@@ -1402,42 +1402,39 @@ const db = firebase.database();
 })();
 </script>
 <script>
-// === PARCHE BONLE V3 ===
+// === PARCHE BONLE V4 ===
 (function(){
-var BONLE={codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24};
-function asegurar(){
- if(!window.ucaConfig) return;
- if(!window.ucaConfig.some(function(c){return String(c.codigo)==='1001553';})) window.ucaConfig.push(BONLE);
- window.ucaConfig.forEach(function(c){
-  if(String(c.codigo)==='1001277'){c.cajasPorPallet=40;c.undPorCaja=48;}
-  if(String(c.codigo)==='1007119'){c.cajasPorPallet=40;c.undPorCaja=6;}
+var BONLE={codigo:'1001553',descripcion:'BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK',cajasPorPallet:60,undPorCaja:24,capacidad:5000};
+function meterEnTodos(){
+ Object.keys(window).forEach(function(k){
+  try{ var a=window[k]; if(Array.isArray(a) && a.some(function(c){return c&&String(c.codigo)==='1007119';})){ if(!a.some(function(c){return c&&String(c.codigo)==='1001553';})) a.push(JSON.parse(JSON.stringify(BONLE))); } }catch(e){}
  });
+ if(window.ucaConfig && !window.ucaConfig.some(function(c){return String(c.codigo)==='1001553';})) window.ucaConfig.push(BONLE);
 }
-asegurar(); setInterval(asegurar,1000);
+meterEnTodos(); setInterval(meterEnTodos,800);
 function clonarMB52(){
- if(document.querySelector('[data-cod="1001553"]')) return;
+ if(document.querySelector('input[data-cod="1001553"]')) return;
  var inp=document.querySelector('input[data-cod="1007119"]'); if(!inp) return;
- var fila=inp; for(var i=0;i<7;i++){ if(!fila.parentElement) break; fila=fila.parentElement; if(fila.textContent.includes('GLORIA PANETON')) break; }
- if(!fila||!fila.textContent.includes('GLORIA PANETON')) return;
+ var fila=inp; for(var i=0;i<8;i++){ if(!fila.parentElement) break; fila=fila.parentElement; if(fila.textContent.includes('PANET')) break; }
+ if(!fila||!fila.textContent.includes('PANET')) return;
  var clon=fila.cloneNode(true);
- clon.innerHTML=clon.innerHTML.split('1007119').join('1001553').split('GLORIA PANETÓN TRADICIONAL 900GR X 6 UND').join('BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK').split('GLORIA PANETON TRADICIONAL 900GR X 6 UND').join('BONLE CRECIMIENTO MEZ. LAC. 480g - 6PK');
+ clon.innerHTML=clon.innerHTML.split('1007119').join('1001553').split('PANETÓN').join('BONLE').split('PANETON').join('BONLE');
  clon.querySelectorAll('input').forEach(function(x){ if(x.getAttribute('data-cod')==='1001553') x.value=''; });
  fila.parentNode.appendChild(clon);
 }
-setTimeout(clonarMB52,1500); setTimeout(clonarMB52,3000);
+setTimeout(clonarMB52,1500); setTimeout(clonarMB52,3000); setInterval(clonarMB52,2000);
 var orig=window.renderUCA;
 window.renderUCA=function(){
  if(orig) orig();
  var tb=document.getElementById('tbodyUCA'); if(!tb) return;
  var viejo=tb.querySelector('[data-nave="BONLE"]'); if(viejo) viejo.remove();
- var filas=tb.querySelectorAll('tr'); var base=null;
- filas.forEach(function(tr){ if(tr.textContent.includes('PANETON')) base=tr; });
+ var base=null; tb.querySelectorAll('tr').forEach(function(tr){ if(tr.textContent.includes('PANET')) base=tr; });
  if(!base) return;
  var clon=base.cloneNode(true); clon.setAttribute('data-nave','BONLE');
- clon.innerHTML=clon.innerHTML.split('NAVE 2').join('NAVE 4').split('PANETON').join('BONLE');
- var stock=0; try{ if(window.__mb52Result&&window.__mb52Result['1001553']) stock=window.__mb52Result['1001553'].pallets||0; }catch(e){}
- var celdas=clon.querySelectorAll('td'); 
- if(celdas[5]) celdas[5].textContent=stock;
+ clon.innerHTML=clon.innerHTML.split('NAVE 2').join('NAVE 4').split('PANETÓN').join('BONLE').split('PANETON').join('BONLE');
+ var cap=clon.querySelector('input'); if(cap){ cap.value=localStorage.getItem('uca_cap_BONLE')||'5000'; cap.style.color='#000'; cap.style.background='#FEF9C3'; cap.setAttribute('data-nave-cap','BONLE');
+  cap.addEventListener('change',function(){ localStorage.setItem('uca_cap_BONLE',cap.value); });
+ }
  tb.appendChild(clon);
 };
 })();
