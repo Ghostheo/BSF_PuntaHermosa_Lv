@@ -1698,5 +1698,33 @@ try{
   <button onclick="document.getElementById('vistaInventario').scrollIntoView({behavior:'smooth'})" style="background:white; color:#0C2340; border:2px solid black; border-radius:999px; padding:10px 16px; font-weight:900; font-size:12px; box-shadow:0 4px 12px rgba(0,0,0,.3); cursor:pointer;">⬆️ INVENTARIO</button>
 <button onclick="document.querySelectorAll('#vistaInventario > *').forEach(e=>{ if(e.id!=='seccionUCA' && !e.innerHTML.includes('MB52')) e.style.display=(e.style.display==='none'?'':'none') })" style="background:#FACC15; color:#0C2340; border:2px solid black; border-radius:999px; padding:10px 16px; font-weight:900; font-size:12px; box-shadow:0 4px 12px rgba(0,0,0,.3); cursor:pointer;">👁️ OCULTAR / MOSTRAR INVENTARIO</button>
 </div>
+<script>
+<script>
+// === DASHBOARD PRO - TABLA DETALLADA + AUTO-SYNC ===
+window.filtrarDashTabla = function(){
+  let DATA = window._dashDataActual || [];
+  let q = (document.getElementById('dash-buscar')?.value || '').toLowerCase();
+  let tb = document.getElementById('tbodyDashDetalle');
+  if(!tb) return;
+  let fil = DATA.filter(r => (r.placa+' '+r.proc+' '+r.trans+' '+r.status+' '+r.tipo+' '+r.fecha).toLowerCase().includes(q));
+  let h = '';
+  fil.slice().sort((a,b)=>(parseInt(a.prioridad)||0)-(parseInt(b.prioridad)||0)).forEach(r=>{
+    let col = r.status==='ATENDIDO' ? 'bg-green-700 text-white' : r.status==='PENDIENTE' ? 'bg-red-600 text-white' : 'bg-gray-200';
+    h += '<tr><td class="p-2 border border-black bg-white text-center font-bold">'+(r.prioridad||'')+'</td><td class="p-2 border border-black bg-white text-center">'+(r.fecha||'')+'</td><td class="p-2 border border-black bg-white font-bold">'+(r.placa||'')+'</td><td class="p-2 border border-black bg-white text-center font-bold bg-yellow-50">'+(r.pallets||'')+'</td><td class="p-2 border border-black bg-white text-center">'+(r.trans||'')+'</td><td class="p-2 border border-black bg-white">'+(r.proc||'')+'</td><td class="p-2 border border-black bg-white">'+(r.tipo||'')+'</td><td class="p-2 border border-black bg-white text-center">'+(r.hora||'')+'</td><td class="p-2 border border-black bg-white text-center"><span class="px-2 py-1 rounded text-[10px] font-bold '+col+'">'+(r.status||'')+'</span></td></tr>';
+  });
+  tb.innerHTML = h || '<tr><td colspan=9 class="text-center p-3 text-gray-400">Sin DATA. Guarda un día primero.</td></tr>';
+  let ct = document.getElementById('dash-count-tabla');
+  if(ct) ct.textContent = fil.length + ' de ' + DATA.length + ' unidades';
+};
+
+// AUTO-SYNC: cada 15s y al volver a la pestaña, sin recargar
+setInterval(()=>{
+  if(!document.getElementById('ventanaDash')?.classList.contains('hidden')) cargarDashboard();
+}, 15000);
+
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && !document.getElementById('ventanaDash')?.classList.contains('hidden')) cargarDashboard();
+});
+</script>
 </body>
 </html>
