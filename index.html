@@ -1813,5 +1813,69 @@ try{
   }, 15000);
 })();
 </script>
+<script>
+// === FIX LIMPIAR UCA - BORRA TAMBIEN EL ULTIMO CODIGO ===
+(function(){
+  function limpiarTodoUCA(){
+    // 1. Borra TODOS los inputs de unidades de la calculadora UCA
+    var zona = document.body;
+    var inputs = zona.querySelectorAll('input');
+    inputs.forEach(function(inp){
+      // Solo los que estan en la calculadora UCA (los que tienen numeros grandes o estan cerca de PALLET)
+      // Para no borrar el buscador, solo borramos los que estan dentro de la seccion UCA
+      if(inp.closest && inp.closest('div')){
+        // Si es input de numero / texto de unidades, lo ponemos en 0
+        if(inp.type === 'number' || inp.type === 'text'){
+          // No tocar el input de TRANSITO ni buscadores
+          if(inp.placeholder && inp.placeholder.toLowerCase().includes('buscar')) return;
+          if(inp.id && inp.id.toLowerCase().includes('transito')) return;
+          if(inp.id && inp.id.toLowerCase().includes('buscar')) return;
+          inp.value = 0;
+          inp.dispatchEvent(new Event('input', {bubbles:true}));
+          inp.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+      }
+    });
+    // 2. Fuerza a 0 el ultimo codigo que se queda pegado
+    var todos = document.querySelectorAll('input');
+    todos.forEach(function(i){ if(i.value == '1252800' || parseInt(i.value) > 100000) i.value = 0; });
+
+    // 3. Si tu funcion original existe, la llamamos tambien para que limpie los pallets
+    // y luego volvemos a forzar 0 por si la original deja el ultimo
+    setTimeout(function(){
+      document.querySelectorAll('input').forEach(function(i){
+        if(i.value && !isNaN(i.value) && i.type !== 'checkbox' && i.type !== 'radio'){
+          // Deja en 0 los que parecen de la calculadora (estan visibles y son de unidades)
+          if(i.offsetParent !== null && i.value !== '0' && i.id !== 'transitoInput' && !i.id.toLowerCase().includes('buscar')){
+            // Solo si esta dentro de la zona UCA - lo detectamos porque su fila tiene PALLET
+            var fila = i.closest('div');
+            if(fila && fila.textContent.includes('PALLET')) i.value = 0;
+          }
+        }
+      });
+      // Recalcular
+      if(window.actualizarUCA) actualizarUCA();
+      if(window.calcularUCA) calcularUCA();
+      if(window.renderUCA) renderUCA();
+      if(window.actualizarCalculadora) actualizarCalculadora();
+    }, 100);
+  }
+
+  // Enganchamos el boton LIMPIAR sin borrar tu codigo original
+  function enganchar(){
+    var btns = Array.from(document.querySelectorAll('button'));
+    var btnLimpiar = btns.find(function(b){ return b.textContent.trim().toUpperCase() === 'LIMPIAR'; });
+    if(btnLimpiar && !btnLimpiar.dataset.fixLimpiar){
+      btnLimpiar.dataset.fixLimpiar = '1';
+      btnLimpiar.addEventListener('click', function(){
+        setTimeout(limpiarTodoUCA, 50);
+      });
+    }
+  }
+  document.addEventListener('click', enganchar);
+  setInterval(enganchar, 1000);
+  window.limpiarTodoUCA = limpiarTodoUCA;
+})();
+</script>
 </body>
 </html>
