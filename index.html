@@ -1901,7 +1901,8 @@ try{
 <select id="r_cont" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>Angie Alejandra Chuquicondo Falcon</option><option>Omar Gómez</option><option>Adriana Zapata</option><option>Luis Vallejo</option></select>
 <label style="display:block;margin-top:10px">BUFFER</label><select id="r_buffer" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>PUNTA HERMOSA BUFFER</option></select>
 <textarea id="r_salida" readonly style="width:100%;height:160px;margin-top:12px;padding:10px;border-radius:10px"></textarea>
-<div id="listaRecep"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button onclick="limpiarRecep()" style="flex:1;padding:11px;background:#f59e0b;color:#fff;border:none;border-radius:10px;font-weight:bold">🧹 LIMPIAR</button><button onclick="toggleListaRecep()" id="btnToggleLista" style="flex:1;padding:11px;background:#64748b;color:#fff;border:none;border-radius:10px;font-weight:bold">👁 OCULTAR LISTA</button></div>
+<div id="listaRecep" style="max-height:220px;overflow:auto"></div>
 <button onclick="generarRecep()" style="width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">✅ GENERAR Y COPIAR</button>
 <button onclick="document.getElementById('ventanaRecep').style.display='none'" style="width:100%;padding:11px;background:#e5e7eb;border:none;border-radius:10px;margin-top:8px">Cerrar</button>
 </div>
@@ -1909,6 +1910,8 @@ try{
 <script>
 function horaF(id){let v=document.getElementById(id).value;if(!v)return"";let[h,m]=v.split(":");return (h%12||12)+":"+m+(h>=12?"pm":"am")}
 function getBaseRecep(){let hoy=new Date();let FECHA=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");return "reportes/lima_sur/"+FECHA+"/recepciones";}
+function limpiarRecep(){["r_llegada","r_inicio","r_fin","r_ut","r_placa","r_cod","r_loteA","r_loteB","r_loteA2","r_loteB2","r_cant","r_recib","r_oper","r_salida"].forEach(function(id){let e=document.getElementById(id); if(e) e.value="";}); document.getElementById("r_cont").selectedIndex=0; document.getElementById("r_buffer").selectedIndex=0; alert("🧹 Limpio, listo para la siguiente UT");}
+function toggleListaRecep(){let l=document.getElementById("listaRecep"); let b=document.getElementById("btnToggleLista"); if(l.style.display==="none"){l.style.display="block"; b.textContent="👁 OCULTAR LISTA";} else {l.style.display="none"; b.textContent="👁 MOSTRAR LISTA";}}
 function generarRecep(){
  let cod=document.getElementById("r_cod").value;
  let l1=document.getElementById("r_loteA").value+" - "+document.getElementById("r_loteB").value+" código: "+cod;
