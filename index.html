@@ -1900,33 +1900,38 @@ try{
 <label style="display:block;margin-top:10px">CONTROLADOR</label>
 <select id="r_cont" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>Angie Alejandra Chuquicondo Falcon</option><option>Omar Gómez</option><option>Adriana Zapata</option><option>Luis Vallejo</option></select>
 <label style="display:block;margin-top:10px">BUFFER</label><select id="r_buffer" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>PUNTA HERMOSA BUFFER</option></select>
-<textarea id="r_salida" readonly style="width:100%;height:160px;margin-top:12px;padding:10px;border-radius:10px"></textarea>
+<textarea id="r_salida" readonly style="width:100%;height:120px;margin-top:12px;padding:10px;border-radius:10px"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px"><button onclick="limpiarRecep()" style="flex:1;padding:11px;background:#f59e0b;color:#fff;border:none;border-radius:10px;font-weight:bold">🧹 LIMPIAR</button><button onclick="toggleListaRecep()" id="btnToggleLista" style="flex:1;padding:11px;background:#64748b;color:#fff;border:none;border-radius:10px;font-weight:bold">👁 OCULTAR LISTA</button></div>
 <button onclick="borrarListaRecep()" style="width:100%;padding:11px;background:#ef4444;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">🗑 BORRAR LISTA DE HOY</button>
 <div id="listaRecep" style="max-height:220px;overflow:auto"></div>
 <button onclick="generarRecep()" style="width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">✅ GENERAR Y COPIAR</button>
+<button onclick="mostrarCaptura()" style="width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">📤 COMPARTIR</button>
 <button onclick="document.getElementById('ventanaRecep').style.display='none'" style="width:100%;padding:11px;background:#e5e7eb;border:none;border-radius:10px;margin-top:8px">Cerrar</button>
 </div>
 </div>
+
+<!-- ===== VISTA CAPTURA COMPARTIR ===== -->
+<div id="vistaCaptura" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10000;align-items:center;justify-content:center;padding:15px">
+<div style="background:#fff;width:100%;max-width:400px;border-radius:16px;padding:20px">
+<div id="tarjetaCaptura" style="background:#f8fafc;border:2px solid #16a34a;border-radius:14px;padding:16px"></div>
+<button onclick="copiarTextoCaptura()" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:12px">📋 COPIAR TEXTO</button>
+<button onclick="document.getElementById('vistaCaptura').style.display='none'" style="width:100%;padding:11px;background:#e5e7eb;border:none;border-radius:10px;margin-top:8px">Volver</button>
+<p style="text-align:center;font-size:12px;color:#64748b;margin:8px 0 0">Tómale captura a la tarjeta y mándala por WhatsApp 📸</p>
+</div>
+</div>
+
 <script>
 function horaF(id){let v=document.getElementById(id).value;if(!v)return"";let[h,m]=v.split(":");return (h%12||12)+":"+m+(h>=12?"pm":"am")}
 function getBaseRecep(){let hoy=new Date();let FECHA=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");return "reportes/lima_sur/"+FECHA+"/recepciones";}
-function limpiarRecep(){["r_llegada","r_inicio","r_fin","r_ut","r_placa","r_cod","r_loteA","r_loteB","r_loteA2","r_loteB2","r_cant","r_recib","r_oper","r_salida"].forEach(function(id){let e=document.getElementById(id); if(e) e.value="";}); document.getElementById("r_cont").selectedIndex=0; document.getElementById("r_buffer").selectedIndex=0;}
-function toggleListaRecep(){let l=document.getElementById("listaRecep"); let b=document.getElementById("btnToggleLista"); if(l.style.display==="none"){l.style.display="block"; b.textContent="👁 OCULTAR LISTA";} else {l.style.display="none"; b.textContent="👁 MOSTRAR LISTA";}}
-function borrarListaRecep(){if(!confirm("¿Borrar toda la lista de hoy para todos?")) return; try{ if(typeof firebase!=='undefined' && firebase.apps.length){ firebase.database().ref(getBaseRecep()).remove(); } }catch(e){} document.getElementById("listaRecep").innerHTML=""; alert("🗑 Lista de hoy borrada");}
-function generarRecep(){
+function armarTextoRecep(){
  let cod=document.getElementById("r_cod").value;
  let l1=document.getElementById("r_loteA").value+" - "+document.getElementById("r_loteB").value+" código: "+cod;
  let a2=document.getElementById("r_loteA2").value;
  let l2=a2 ? a2+" - "+document.getElementById("r_loteB2").value+" código: "+cod : "";
  let lotes=l1; if(l2) lotes+="\n            "+l2;
- let t=`★RECEPCIÓN\n★HORA DE LLEGADA:${horaF("r_llegada")}\n★HORA DE INICIO: ${horaF("r_inicio")}\n★HORA FINALIZADO:${horaF("r_fin")}\n★NÚMERO UT:${document.getElementById("r_ut").value}UT\n★PLACA:${document.getElementById("r_placa").value.toUpperCase()}\n★LOTE:${lotes}\n★CÓDIGO DE PRODUCTO: ${cod}\n★CANTIDAD:${document.getElementById("r_cant").value}\n★RECIBIDO:${document.getElementById("r_recib").value}\n★OPERADOR: ${document.getElementById("r_oper").value}\n★CONTROLADOR: ${document.getElementById("r_cont").value}\n★${document.getElementById("r_buffer").value}`;
- document.getElementById("r_salida").value=t;
- navigator.clipboard.writeText(t);
- try{ if(typeof firebase!=='undefined' && firebase.apps.length){ let db=firebase.database(); db.ref(getBaseRecep()).push({texto:t,ut:document.getElementById("r_ut").value,placa:document.getElementById("r_placa").value,codigo:cod,cant:document.getElementById("r_cant").value,recib:document.getElementById("r_recib").value,operador:document.getElementById("r_oper").value,hora:new Date().toLocaleTimeString(),ts:firebase.database.ServerValue.TIMESTAMP}); } }catch(e){}
- alert("✅ Copiado y guardado - Ya se ve en todos los celulares");
+ return `★RECEPCIÓN\n★HORA DE LLEGADA:${horaF("r_llegada")}\n★HORA DE INICIO: ${horaF("r_inicio")}\n★HORA FINALIZADO:${horaF("r_fin")}\n★NÚMERO UT:${document.getElementById("r_ut").value}UT\n★PLACA:${document.getElementById("r_placa").value.toUpperCase()}\n★LOTE:${lotes}\n★CÓDIGO DE PRODUCTO: ${cod}\n★CANTIDAD:${document.getElementById("r_cant").value}\n★RECIBIDO:${document.getElementById("r_recib").value}\n★OPERADOR: ${document.getElementById("r_oper").value}\n★CONTROLADOR: ${document.getElementById("r_cont").value}\n★${document.getElementById("r_buffer").value}`;
 }
-(function(){ if(typeof firebase==='undefined') return; if(!firebase.apps.length) return; let db=firebase.database(); let ref=db.ref(getBaseRecep()); ref.on('value', function(snap){ let d=snap.val(); if(!d){ document.getElementById("listaRecep").innerHTML=""; return; } let lista=document.getElementById("listaRecep"); if(!lista) return; let html="<h3 style='margin-top:14px'>📋 Recepciones de hoy (en vivo)</h3>"; Object.values(d).reverse().forEach(function(r){ html+=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin-top:8px;white-space:pre-wrap;font-size:13px">${r.texto||""}</div>`; }); lista.innerHTML=html; }); })();
-</script>
+function limpiarRecep(){["r_llegada","r_inicio","r_fin","r_ut","r_placa","r_cod","r_loteA","r_loteB","r_loteA2","r_loteB2","r_cant","r_recib","r_oper","r_salida"].forEach(function(id){let e=document.getElementById(id); if(e) e.value="";}); document.getElementById("r_cont").selectedIndex=0; document.getElementById("r_buffer").selectedIndex=0;}
+function toggleListaRecep(){let l=document.getElementById("lista
 </body>
 </html>
