@@ -1877,7 +1877,7 @@ try{
   window.limpiarTodoUCA = limpiarTodoUCA;
 })();
 </script>
-<!-- ===== VENTANA RECEPCIÓN BSF - COMPLETA ===== -->
+<!-- ===== VENTANA RECEPCIÓN BSF - FINAL ===== -->
 <button onclick="document.getElementById('ventanaRecep').style.display='flex'" style="background:#16a34a;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer">Recepción</button>
 <div id="ventanaRecep" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-start;justify-content:center;padding:15px;overflow:auto">
 <div style="background:#fff;width:100%;max-width:480px;border-radius:14px;padding:16px">
@@ -1896,42 +1896,54 @@ try{
 <div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label>CANTIDAD</label><input type="number" id="r_cant" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div><div style="flex:1"><label>RECIBIDO</label><input type="number" id="r_recib" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div></div>
 <label style="display:block;margin-top:10px">OPERADOR</label>
 <input list="listaOper" type="text" id="r_oper" placeholder="Busca operador..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
-<datalist id="listaOper"><option value="GUILLEN - FREDY"></option></datalist>
+<datalist id="listaOper"><option value="GUILLEN - FREDY"></option><option value="JESUS - DARWIN"></option></datalist>
 <label style="display:block;margin-top:10px">CONTROLADOR</label>
 <select id="r_cont" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>Angie Alejandra Chuquicondo Falcon</option><option>Omar Gómez</option><option>Adriana Zapata</option><option>Luis Vallejo</option></select>
 <label style="display:block;margin-top:10px">BUFFER</label><select id="r_buffer" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>PUNTA HERMOSA BUFFER</option></select>
 <textarea id="r_salida" readonly style="width:100%;height:120px;margin-top:12px;padding:10px;border-radius:10px"></textarea>
-<div style="display:flex;gap:8px;margin-top:8px"><button onclick="limpiarRecep()" style="flex:1;padding:11px;background:#f59e0b;color:#fff;border:none;border-radius:10px;font-weight:bold">🧹 LIMPIAR</button><button onclick="toggleListaRecep()" id="btnToggleLista" style="flex:1;padding:11px;background:#64748b;color:#fff;border:none;border-radius:10px;font-weight:bold">👁 OCULTAR LISTA</button></div>
-<button onclick="borrarListaRecep()" style="width:100%;padding:11px;background:#ef4444;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">🗑 BORRAR LISTA DE HOY</button>
+<div style="display:flex;gap:8px;margin-top:8px"><button id="btnLimpiar" style="flex:1;padding:11px;background:#f59e0b;color:#fff;border:none;border-radius:10px;font-weight:bold">🧹 LIMPIAR</button><button id="btnToggleLista" style="flex:1;padding:11px;background:#64748b;color:#fff;border:none;border-radius:10px;font-weight:bold">👁 OCULTAR LISTA</button></div>
+<button id="btnBorrarLista" style="width:100%;padding:11px;background:#ef4444;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">🗑 BORRAR LISTA DE HOY</button>
 <div id="listaRecep" style="max-height:220px;overflow:auto"></div>
-<button onclick="let hf=function(id){let v=document.getElementById(id).value;if(!v)return'';let p=v.split(':');let h=+p[0];return (h%12||12)+':'+p[1]+(h>=12?'pm':'am')};let cod=document.getElementById('r_cod').value;let l1=document.getElementById('r_loteA').value+' - '+document.getElementById('r_loteB').value+' código: '+cod;let a2=document.getElementById('r_loteA2').value;let lotes=l1;if(a2)lotes+='\n            '+a2+' - '+document.getElementById('r_loteB2').value+' código: '+cod;let t='★RECEPCIÓN\n★HORA DE LLEGADA:'+hf('r_llegada')+'\n★HORA DE INICIO: '+hf('r_inicio')+'\n★HORA FINALIZADO:'+hf('r_fin')+'\n★NÚMERO UT:'+document.getElementById('r_ut').value+'UT\n★PLACA:'+document.getElementById('r_placa').value.toUpperCase()+'\n★LOTE:'+lotes+'\n★CÓDIGO DE PRODUCTO: '+cod+'\n★CANTIDAD:'+document.getElementById('r_cant').value+'\n★RECIBIDO:'+document.getElementById('r_recib').value+'\n★OPERADOR: '+document.getElementById('r_oper').value+'\n★CONTROLADOR: '+document.getElementById('r_cont').value+'\n★'+document.getElementById('r_buffer').value;document.getElementById('r_salida').value=t;navigator.clipboard.writeText(t);try{if(typeof firebase!=='undefined'&&firebase.apps.length){firebase.database().ref('reportes/lima_sur/'+new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')+'/recepciones').push({texto:t});}}catch(e){}alert('✅ Copiado y guardado');" style="width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">✅ GENERAR Y COPIAR</button>
-<button onclick="let t=document.getElementById('r_salida').value; if(!t){alert('Primero dale a GENERAR Y COPIAR');} else {document.getElementById('tarjetaCaptura').innerHTML='<div style=font-size:15px;line-height:1.7;font-weight:600;color:#0f172a;white-space:pre-wrap>'+t.replace(/\n/g,'<br>')+'</div>'; document.getElementById('vistaCaptura').style.display='flex';}" style="width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">📤 COMPARTIR</button>
+<button id="btnGenerar" style="width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">✅ GENERAR Y COPIAR</button>
+<button id="btnCompartir" style="width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">📤 COMPARTIR</button>
 <button onclick="document.getElementById('ventanaRecep').style.display='none'" style="width:100%;padding:11px;background:#e5e7eb;border:none;border-radius:10px;margin-top:8px">Cerrar</button>
 </div>
 </div>
 
-<!-- ===== VISTA CAPTURA COMPARTIR ===== -->
 <div id="vistaCaptura" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10000;align-items:center;justify-content:center;padding:15px">
 <div style="background:#fff;width:100%;max-width:400px;border-radius:16px;padding:20px">
 <div id="tarjetaCaptura" style="background:#f8fafc;border:2px solid #16a34a;border-radius:14px;padding:16px"></div>
-<button onclick="copiarTextoCaptura()" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:12px">📋 COPIAR TEXTO</button>
+<button id="btnCopiarCaptura" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:12px">📋 COPIAR TEXTO</button>
 <button onclick="document.getElementById('vistaCaptura').style.display='none'" style="width:100%;padding:11px;background:#e5e7eb;border:none;border-radius:10px;margin-top:8px">Volver</button>
 <p style="text-align:center;font-size:12px;color:#64748b;margin:8px 0 0">Tómale captura a la tarjeta y mándala por WhatsApp 📸</p>
 </div>
 </div>
 
 <script>
-function horaF(id){let v=document.getElementById(id).value;if(!v)return"";let[h,m]=v.split(":");return (h%12||12)+":"+m+(h>=12?"pm":"am")}
-function getBaseRecep(){let hoy=new Date();let FECHA=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");return "reportes/lima_sur/"+FECHA+"/recepciones";}
-function armarTextoRecep(){
- let cod=document.getElementById("r_cod").value;
- let l1=document.getElementById("r_loteA").value+" - "+document.getElementById("r_loteB").value+" código: "+cod;
- let a2=document.getElementById("r_loteA2").value;
- let l2=a2 ? a2+" - "+document.getElementById("r_loteB2").value+" código: "+cod : "";
- let lotes=l1; if(l2) lotes+="\n            "+l2;
- return `★RECEPCIÓN\n★HORA DE LLEGADA:${horaF("r_llegada")}\n★HORA DE INICIO: ${horaF("r_inicio")}\n★HORA FINALIZADO:${horaF("r_fin")}\n★NÚMERO UT:${document.getElementById("r_ut").value}UT\n★PLACA:${document.getElementById("r_placa").value.toUpperCase()}\n★LOTE:${lotes}\n★CÓDIGO DE PRODUCTO: ${cod}\n★CANTIDAD:${document.getElementById("r_cant").value}\n★RECIBIDO:${document.getElementById("r_recib").value}\n★OPERADOR: ${document.getElementById("r_oper").value}\n★CONTROLADOR: ${document.getElementById("r_cont").value}\n★${document.getElementById("r_buffer").value}`;
+(function(){
+var IDS=["r_llegada","r_inicio","r_fin","r_ut","r_placa","r_cod","r_loteA","r_loteB","r_loteA2","r_loteB2","r_cant","r_recib","r_oper","r_cont","r_buffer","r_salida"];
+function $(id){return document.getElementById(id);}
+function horaF(id){var v=$(id).value;if(!v)return"";var p=v.split(":");var h=+p[0];return (h%12||12)+":"+p[1]+(h>=12?"pm":"am");}
+function getBase(){var hoy=new Date();var F=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");return "reportes/lima_sur/"+F+"/recepciones";}
+function guardarBorrador(){try{var d={};IDS.forEach(function(id){d[id]=$(id).value;});localStorage.setItem("recep_borrador",JSON.stringify(d));}catch(e){}}
+function cargarBorrador(){try{var d=JSON.parse(localStorage.getItem("recep_borrador")||"null");if(!d)return;IDS.forEach(function(id){if(d[id]!==undefined)$(id).value=d[id];});}catch(e){}}
+function armarTexto(){
+ var cod=$("r_cod").value;
+ var l1=$("r_loteA").value+" - "+$("r_loteB").value+" código: "+cod;
+ var a2=$("r_loteA2").value;
+ var lotes=l1; if(a2) lotes+="\n            "+a2+" - "+$("r_loteB2").value+" código: "+cod;
+ return "★RECEPCIÓN\n★HORA DE LLEGADA:"+horaF("r_llegada")+"\n★HORA DE INICIO: "+horaF("r_inicio")+"\n★HORA FINALIZADO:"+horaF("r_fin")+"\n★NÚMERO UT:"+$("r_ut").value+"UT\n★PLACA:"+$("r_placa").value.toUpperCase()+"\n★LOTE:"+lotes+"\n★CÓDIGO DE PRODUCTO: "+cod+"\n★CANTIDAD:"+$("r_cant").value+"\n★RECIBIDO:"+$("r_recib").value+"\n★OPERADOR: "+$("r_oper").value+"\n★CONTROLADOR: "+$("r_cont").value+"\n★"+$("r_buffer").value;
 }
-function limpiarRecep(){["r_llegada","r_inicio","r_fin","r_ut","r_placa","r_cod","r_loteA","r_loteB","r_loteA2","r_loteB2","r_cant","r_recib","r_oper","r_salida"].forEach(function(id){let e=document.getElementById(id); if(e) e.value="";}); document.getElementById("r_cont").selectedIndex=0; document.getElementById("r_buffer").selectedIndex=0;}
-function toggleListaRecep(){let l=document.getElementById("lista
+IDS.forEach(function(id){var el=$(id); if(el) el.addEventListener("input",guardarBorrador); if(el) el.addEventListener("change",guardarBorrador);});
+cargarBorrador();
+$("btnLimpiar").addEventListener("click",function(){IDS.forEach(function(id){$(id).value="";});$("r_cont").selectedIndex=0;$("r_buffer").selectedIndex=0;localStorage.removeItem("recep_borrador");alert("🧹 Limpio");});
+$("btnToggleLista").addEventListener("click",function(){var l=$("listaRecep");if(l.style.display==="none"){l.style.display="block";this.textContent="👁 OCULTAR LISTA";}else{l.style.display="none";this.textContent="👁 MOSTRAR LISTA";}});
+$("btnBorrarLista").addEventListener("click",function(){if(!confirm("¿Borrar toda la lista de hoy para todos?"))return;try{if(typeof firebase!=="undefined"&&firebase.apps.length){firebase.database().ref(getBase()).remove();}}catch(e){}$("listaRecep").innerHTML="";alert("🗑 Lista borrada");});
+$("btnGenerar").addEventListener("click",function(){var t=armarTexto();$("r_salida").value=t;guardarBorrador();try{navigator.clipboard.writeText(t);}catch(e){}try{if(typeof firebase!=="undefined"&&firebase.apps.length){firebase.database().ref(getBase()).push({texto:t});}}catch(e){}alert("✅ Copiado y guardado");});
+$("btnCompartir").addEventListener("click",function(){var t=$("r_salida").value;if(!t){t=armarTexto();$("r_salida").value=t;}if(!t){alert("Primero llena los datos");return;}$("tarjetaCaptura").innerHTML='<div style="font-size:15px;line-height:1.7;font-weight:600;color:#0f172a;white-space:pre-wrap">'+t.replace(/\n/g,"<br>")+'</div>';$("vistaCaptura").style.display="flex";});
+$("btnCopiarCaptura").addEventListener("click",function(){try{navigator.clipboard.writeText($("r_salida").value);}catch(e){}alert("📋 Copiado");});
+if(typeof firebase!=="undefined"&&firebase.apps.length){firebase.database().ref(getBase()).on("value",function(snap){var d=snap.val();var lista=$("listaRecep");if(!lista)return;if(!d){lista.innerHTML="";return;}var html="<h3 style='margin-top:14px'>📋 Recepciones de hoy (en vivo)</h3>";Object.values(d).reverse().forEach(function(r){html+='<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin-top:8px;white-space:pre-wrap;font-size:13px">'+(r.texto||"")+'</div>';});lista.innerHTML=html;});}
+})();
+</script>
 </body>
 </html>
