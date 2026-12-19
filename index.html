@@ -1879,66 +1879,33 @@ try{
 </script>
 <!-- ===== VENTANA RECEPCIÓN BSF - COMPLETA ===== -->
 <button onclick="document.getElementById('ventanaRecep').style.display='flex'" style="background:#16a34a;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer">Recepción</button>
-
 <div id="ventanaRecep" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-start;justify-content:center;padding:15px;overflow:auto">
 <div style="background:#fff;width:100%;max-width:480px;border-radius:14px;padding:16px">
 <h2 style="text-align:center;margin:0">★ RECEPCIÓN</h2>
-
 <label>HORA DE LLEGADA</label><input type="time" id="r_llegada" style="width:100%;padding:10px;margin:4px 0 8px;border-radius:8px;border:1px solid #ccc">
 <div style="display:flex;gap:8px"><div style="flex:1"><label>HORA INICIO</label><input type="time" id="r_inicio" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div><div style="flex:1"><label>HORA FIN</label><input type="time" id="r_fin" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div></div>
-
 <label style="display:block;margin-top:10px">NÚMERO UT</label><input type="number" id="r_ut" placeholder="6" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
-
 <label style="display:block;margin-top:10px">CÓDIGO PRODUCTO</label>
 <input list="listaCodigos" type="text" id="r_cod" placeholder="Busca el código..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
-<datalist id="listaCodigos">
-<option value="1001273"></option>
-<option value="1001277"></option>
-<option value="1001135"></option>
-<option value="1005281"></option>
-<option value="1001553"></option>
-<option value="1050167"></option>
-</datalist>
-
+<datalist id="listaCodigos"><option value="1001273"></option><option value="1001277"></option><option value="1001135"></option><option value="1005281"></option><option value="1001553"></option><option value="1050167"></option></datalist>
 <label style="display:block;margin-top:10px">LOTE 1</label>
-<div style="display:flex;gap:6px">
-<input type="number" id="r_loteA" placeholder="348" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc">
-<input type="number" id="r_loteB" placeholder="24" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc">
-</div>
+<div style="display:flex;gap:6px"><input type="number" id="r_loteA" placeholder="348" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc"><input type="number" id="r_loteB" placeholder="24" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc"></div>
 <label style="display:block;margin-top:8px">LOTE 2 (opcional)</label>
-<div style="display:flex;gap:6px">
-<input type="number" id="r_loteA2" placeholder="349" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc">
-<input type="number" id="r_loteB2" placeholder="10" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc">
-</div>
-
+<div style="display:flex;gap:6px"><input type="number" id="r_loteA2" placeholder="349" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc"><input type="number" id="r_loteB2" placeholder="10" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc"></div>
 <div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label>CANTIDAD</label><input type="number" id="r_cant" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div><div style="flex:1"><label>RECIBIDO</label><input type="number" id="r_recib" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div></div>
-
 <label style="display:block;margin-top:10px">OPERADOR</label>
 <input list="listaOper" type="text" id="r_oper" placeholder="Busca operador..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
-<datalist id="listaOper">
-<option value="GUILLEN - FREDY"></option>
-</datalist>
-
+<datalist id="listaOper"><option value="GUILLEN - FREDY"></option></datalist>
 <label style="display:block;margin-top:10px">CONTROLADOR</label>
-<input list="listaControl" type="text" id="r_cont" placeholder="Busca controlador..." value="Angie Alejandra Chuquicondo Falcon" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
-<datalist id="listaControl">
-<option value="Omar Gómez"></option>
-<option value="Adriana Zapata"></option>
-<option value="Luis Vallejo"></option>
-<option value="Angie Alejandra Chuquicondo Falcon"></option>
-</datalist>
-
-<label style="display:block;margin-top:10px">BUFFER</label><select id="r_buffer" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>PUNTA HERMOSA BUFFER</option><option>LIMA SUR BUFFER</option></select>
-
+<select id="r_cont" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>Angie Alejandra Chuquicondo Falcon</option><option>Omar Gómez</option><option>Adriana Zapata</option><option>Luis Vallejo</option></select>
+<label style="display:block;margin-top:10px">BUFFER</label><select id="r_buffer" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"><option>PUNTA HERMOSA BUFFER</option></select>
 <textarea id="r_salida" readonly style="width:100%;height:160px;margin-top:12px;padding:10px;border-radius:10px"></textarea>
 <div id="listaRecep"></div>
 <button onclick="generarRecep()" style="width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px">✅ GENERAR Y COPIAR</button>
 <button onclick="document.getElementById('ventanaRecep').style.display='none'" style="width:100%;padding:11px;background:#e5e7eb;border:none;border-radius:10px;margin-top:8px">Cerrar</button>
 </div>
 </div>
-
 <script>
-// ===== RECEPCIÓN SINCRONIZADA EN TODOS LOS MÓVILES - BSF =====
 function horaF(id){let v=document.getElementById(id).value;if(!v)return"";let[h,m]=v.split(":");return (h%12||12)+":"+m+(h>=12?"pm":"am")}
 function getBaseRecep(){let hoy=new Date();let FECHA=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");return "reportes/lima_sur/"+FECHA+"/recepciones";}
 function generarRecep(){
@@ -1950,25 +1917,10 @@ function generarRecep(){
  let t=`★RECEPCIÓN\n★HORA DE LLEGADA:${horaF("r_llegada")}\n★HORA DE INICIO: ${horaF("r_inicio")}\n★HORA FINALIZADO:${horaF("r_fin")}\n★NÚMERO UT:${document.getElementById("r_ut").value}UT\n★LOTE:${lotes}\n★CÓDIGO DE PRODUCTO: ${cod}\n★CANTIDAD:${document.getElementById("r_cant").value}\n★RECIBIDO:${document.getElementById("r_recib").value}\n★OPERADOR: ${document.getElementById("r_oper").value}\n★CONTROLADOR: ${document.getElementById("r_cont").value}\n★${document.getElementById("r_buffer").value}`;
  document.getElementById("r_salida").value=t;
  navigator.clipboard.writeText(t);
- try{
-  if(typeof firebase!=='undefined' && firebase.apps.length){
-   let db=firebase.database();
-   db.ref(getBaseRecep()).push({texto:t,ut:document.getElementById("r_ut").value,codigo:cod,cant:document.getElementById("r_cant").value,recib:document.getElementById("r_recib").value,operador:document.getElementById("r_oper").value,hora:new Date().toLocaleTimeString(),ts:firebase.database.ServerValue.TIMESTAMP});
-  }
- }catch(e){}
+ try{ if(typeof firebase!=='undefined' && firebase.apps.length){ let db=firebase.database(); db.ref(getBaseRecep()).push({texto:t,ut:document.getElementById("r_ut").value,codigo:cod,cant:document.getElementById("r_cant").value,recib:document.getElementById("r_recib").value,operador:document.getElementById("r_oper").value,hora:new Date().toLocaleTimeString(),ts:firebase.database.ServerValue.TIMESTAMP}); } }catch(e){}
  alert("✅ Copiado y guardado - Ya se ve en todos los celulares");
 }
-(function(){
- if(typeof firebase==='undefined') return; if(!firebase.apps.length) return;
- let db=firebase.database(); let ref=db.ref(getBaseRecep());
- ref.on('value', function(snap){
-  let d=snap.val(); if(!d) return;
-  let lista=document.getElementById("listaRecep"); if(!lista) return;
-  let html="<h3 style='margin-top:14px'>📋 Recepciones de hoy (en vivo)</h3>";
-  Object.values(d).reverse().forEach(function(r){ html+=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin-top:8px;white-space:pre-wrap;font-size:13px">${r.texto||""}</div>`; });
-  lista.innerHTML=html;
- });
-})();
+(function(){ if(typeof firebase==='undefined') return; if(!firebase.apps.length) return; let db=firebase.database(); let ref=db.ref(getBaseRecep()); ref.on('value', function(snap){ let d=snap.val(); if(!d) return; let lista=document.getElementById("listaRecep"); if(!lista) return; let html="<h3 style='margin-top:14px'>📋 Recepciones de hoy (en vivo)</h3>"; Object.values(d).reverse().forEach(function(r){ html+=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin-top:8px;white-space:pre-wrap;font-size:13px">${r.texto||""}</div>`; }); lista.innerHTML=html; }); })();
 </script>
 </body>
 </html>
