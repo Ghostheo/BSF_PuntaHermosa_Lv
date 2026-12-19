@@ -1881,7 +1881,8 @@ try{
 <button onclick="document.getElementById('ventanaRecep').style.display='flex'" style="background:#16a34a;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer">Recepción</button>
 <div id="ventanaRecep" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-start;justify-content:center;padding:15px;overflow:auto">
 <div style="background:#fff;width:100%;max-width:480px;border-radius:14px;padding:16px">
-<h2 style="text-align:center;margin:0">★ RECEPCIÓN</h2>
+<div style="display:flex;gap:8px;margin-bottom:10px"><button id="btnModoRecep" style="flex:1;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-weight:bold">★ RECEPCIÓN</button><button id="btnModoDesp" style="flex:1;padding:11px;background:#e5e7eb;border:none;border-radius:10px;font-weight:bold">🚛 DESPACHO</button></div>
+<h2 id="tituloRecep" style="text-align:center;margin:0">★ RECEPCIÓN</h2>
 <label>HORA DE LLEGADA</label><input type="time" id="r_llegada" style="width:100%;padding:10px;margin:4px 0 8px;border-radius:8px;border:1px solid #ccc">
 <div style="display:flex;gap:8px"><div style="flex:1"><label>HORA INICIO</label><input type="time" id="r_inicio" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div><div style="flex:1"><label>HORA FIN</label><input type="time" id="r_fin" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc"></div></div>
 <label style="display:block;margin-top:10px">NÚMERO UT</label><input type="number" id="r_ut" placeholder="6" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
@@ -1932,7 +1933,7 @@ function armarTexto(){
  var l1=$("r_loteA").value+" - "+$("r_loteB").value+" código: "+cod;
  var a2=$("r_loteA2").value;
  var lotes=l1; if(a2) lotes+="\n            "+a2+" - "+$("r_loteB2").value+" código: "+cod;
- return "★RECEPCIÓN\n★HORA DE LLEGADA:"+horaF("r_llegada")+"\n★HORA DE INICIO: "+horaF("r_inicio")+"\n★HORA FINALIZADO:"+horaF("r_fin")+"\n★NÚMERO UT:"+$("r_ut").value+"UT\n★PLACA:"+$("r_placa").value.toUpperCase()+"\n★LOTE:"+lotes+"\n★CÓDIGO DE PRODUCTO: "+cod+"\n★CANTIDAD:"+$("r_cant").value+"\n★RECIBIDO:"+$("r_recib").value+"\n★OPERADOR: "+$("r_oper").value+"\n★CONTROLADOR: "+$("r_cont").value+"\n★"+$("r_buffer").value;
+ return "★"+(window.modoRecep||"RECEPCIÓN")+"\n★HORA DE LLEGADA:"+horaF("r_llegada")+"\n★HORA DE INICIO: "+horaF("r_inicio")+"\n★HORA FINALIZADO:"+horaF("r_fin")+"\n★NÚMERO UT:"+$("r_ut").value+"UT\n★PLACA:"+$("r_placa").value.toUpperCase()+"\n★LOTE:"+lotes+"\n★CÓDIGO DE PRODUCTO: "+cod+"\n★CANTIDAD:"+$("r_cant").value+"\n★RECIBIDO:"+$("r_recib").value+"\n★OPERADOR: "+$("r_oper").value+"\n★CONTROLADOR: "+$("r_cont").value+"\n★"+$("r_buffer").value;"\n★HORA DE INICIO: "+horaF("r_inicio")+"\n★HORA FINALIZADO:"+horaF("r_fin")+"\n★NÚMERO UT:"+$("r_ut").value+"UT\n★PLACA:"+$("r_placa").value.toUpperCase()+"\n★LOTE:"+lotes+"\n★CÓDIGO DE PRODUCTO: "+cod+"\n★CANTIDAD:"+$("r_cant").value+"\n★RECIBIDO:"+$("r_recib").value+"\n★OPERADOR: "+$("r_oper").value+"\n★CONTROLADOR: "+$("r_cont").value+"\n★"+$("r_buffer").value;
 }
 IDS.forEach(function(id){var el=$(id); if(el) el.addEventListener("input",guardarBorrador); if(el) el.addEventListener("change",guardarBorrador);});
 cargarBorrador();
@@ -1943,6 +1944,9 @@ $("btnGenerar").addEventListener("click",function(){var t=armarTexto();$("r_sali
 $("btnCompartir").addEventListener("click",function(){var t=$("r_salida").value;if(!t){t=armarTexto();$("r_salida").value=t;}if(!t){alert("Primero llena los datos");return;}$("tarjetaCaptura").innerHTML='<div style="font-size:15px;line-height:1.7;font-weight:600;color:#0f172a;white-space:pre-wrap">'+t.replace(/\n/g,"<br>")+'</div>';$("vistaCaptura").style.display="flex";});
 $("btnCopiarCaptura").addEventListener("click",function(){try{navigator.clipboard.writeText($("r_salida").value);}catch(e){}alert("📋 Copiado");});
 if(typeof firebase!=="undefined"&&firebase.apps.length){firebase.database().ref(getBase()).on("value",function(snap){var d=snap.val();var lista=$("listaRecep");if(!lista)return;if(!d){lista.innerHTML="";return;}var html="<h3 style='margin-top:14px'>📋 Recepciones de hoy (en vivo)</h3>";Object.values(d).reverse().forEach(function(r){html+='<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin-top:8px;white-space:pre-wrap;font-size:13px">'+(r.texto||"")+'</div>';});lista.innerHTML=html;});}
+window.modoRecep="RECEPCIÓN";
+$("btnModoRecep").addEventListener("click",function(){window.modoRecep="RECEPCIÓN";$("tituloRecep").textContent="★ RECEPCIÓN";this.style.background="#16a34a";this.style.color="#fff";$("btnModoDesp").style.background="#e5e7eb";$("btnModoDesp").style.color="#000";});
+$("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO";$("tituloRecep").textContent="🚛 DESPACHO";this.style.background="#2563eb";this.style.color="#fff";$("btnModoRecep").style.background="#e5e7eb";$("btnModoRecep").style.color="#000";});
 })();
 </script>
 </body>
