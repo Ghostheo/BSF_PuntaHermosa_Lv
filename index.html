@@ -1925,8 +1925,10 @@ var IDS=["r_llegada","r_inicio","r_fin","r_ut","r_placa","r_cod","r_loteA","r_lo
 function $(id){return document.getElementById(id);}
 function horaF(id){var v=$(id).value;if(!v)return"";var p=v.split(":");var h=+p[0];return (h%12||12)+":"+p[1]+(h>=12?"pm":"am");}
 function getBase(){var hoy=new Date();var F=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");return "reportes/lima_sur/"+F+"/recepciones";}
-function guardarBorrador(){try{var d={};IDS.forEach(function(id){d[id]=$(id).value;});localStorage.setItem("recep_borrador",JSON.stringify(d));}catch(e){}}
-function cargarBorrador(){try{var d=JSON.parse(localStorage.getItem("recep_borrador")||"null");if(!d)return;IDS.forEach(function(id){if(d[id]!==undefined)$(id).value=d[id];});}catch(e){}}
+const refRecepVivo = firebase.database().ref("reportes/lima_sur/recep_en_vivo");
+let estoyEscribiendo = false;
+function guardarBorrador(){ if(estoyEscribiendo) return; let d={}; IDS.forEach(function(id){ d[id]=$(id).value; }); refRecepVivo.set(d); }
+function cargarBorrador(){ refRecepVivo.on("value", function(snap){ let d=snap.val(); if(!d) return; estoyEscribiendo=true; IDS.forEach(function(id){ if(d[id]!=undefined && document.activeElement!==$(id)) $(id).value=d[id]; }); setTimeout(function(){estoyEscribiendo=false},200); }); }
 function armarTexto(){
  var cod=$("r_cod").value;
  var l1=$("r_loteA").value+" - "+$("r_loteB").value+" código: "+cod;
@@ -1936,7 +1938,7 @@ function armarTexto(){
 }
 IDS.forEach(function(id){var el=$(id); if(el) el.addEventListener("input",guardarBorrador); if(el) el.addEventListener("change",guardarBorrador);});
 cargarBorrador();
-$("btnLimpiar").addEventListener("click",function(){IDS.forEach(function(id){$(id).value="";});$("r_cont").selectedIndex=0;$("r_buffer").selectedIndex=0;localStorage.removeItem("recep_borrador");alert("🧹 Limpio");});
+$("btnLimpiar").addEventListener("click",function(){IDS.forEach(function(id){$(id).value="";});$("r_cont").selectedIndex=0;$("r_buffer").selectedIndex=0;refRecepVivo.remove();alert("🧹 Limpio");});
 $("btnToggleLista").addEventListener("click",function(){var l=$("listaRecep");if(l.style.display==="none"){l.style.display="block";this.textContent="👁 OCULTAR LISTA";}else{l.style.display="none";this.textContent="👁 MOSTRAR LISTA";}});
 $("btnBorrarLista").addEventListener("click",function(){if(!confirm("¿Borrar toda la lista de hoy para todos?"))return;try{if(typeof firebase!=="undefined"&&firebase.apps.length){firebase.database().ref(getBase()).remove();}}catch(e){}$("listaRecep").innerHTML="";alert("🗑 Lista borrada");});
 $("btnGenerar").addEventListener("click",function(){var t=armarTexto();$("r_salida").value=t;guardarBorrador();try{navigator.clipboard.writeText(t);}catch(e){}try{if(typeof firebase!=="undefined"&&firebase.apps.length){firebase.database().ref(getBase()).push({texto:t});}}catch(e){}alert("✅ Copiado y guardado");});
