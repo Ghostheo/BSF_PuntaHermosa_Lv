@@ -1950,7 +1950,7 @@ $("btnModoRecep").addEventListener("click",function(){window.modoRecep="RECEPCI�
 $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO";$("tituloRecep").textContent="🚛 DESPACHO";this.style.background="#2563eb";this.style.color="#fff";$("btnModoRecep").style.background="#e5e7eb";$("btnModoRecep").style.color="#000";});
 })();
 </script>
-<!-- INICIO - MODO CAPTURA UN SOLO BOTON -->
+<!-- INICIO - MODO CAPTURA SOLO 1 BOTON - VUELVE SOLO -->
 <style>
   #btn-gh-captura{
     position: fixed;
@@ -1979,44 +1979,27 @@ $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO"
   btn.textContent = '📸 MODO CAPTURA';
   document.body.appendChild(btn);
 
-  var escondidos = [];
   var enCaptura = false;
-
-  function volver(){
-    if(!enCaptura) return;
-    enCaptura = false;
-    escondidos.forEach(function(el){ el.style.display = ''; });
-    escondidos = [];
-    btn.style.display = '';
-    btn.textContent = '📸 MODO CAPTURA';
-    document.removeEventListener('click', volverClick, true);
-  }
-
-  function volverClick(e){
-    // Si toca cualquier parte de la pantalla, vuelve todo
-    e.stopPropagation();
-    volver();
-  }
 
   btn.addEventListener('click', function(e){
     e.stopPropagation();
     if(enCaptura) return;
     enCaptura = true;
-    escondidos = [];
 
-    // 1. Esconde TODO lo que esté flotando (fixed / sticky) menos el body
+    var escondidos = [];
+
+    // Esconde TODO lo flotante
     document.querySelectorAll('body *').forEach(function(el){
       if(el.id === 'btn-gh-captura') return;
       var st = window.getComputedStyle(el);
       if(st.position === 'fixed' || st.position === 'sticky'){
-        // No esconder si es un hijo de algo ya escondido
         if(escondidos.some(function(p){ return p.contains(el); })) return;
         escondidos.push(el);
         el.style.display = 'none';
       }
     });
 
-    // 2. Por si acaso, esconde también por texto: UCA / INVENTARIO / OCULTAR
+    // Respaldo por texto
     document.querySelectorAll('button, a, div').forEach(function(el){
       if(el.id === 'btn-gh-captura') return;
       var t = (el.innerText || '').toUpperCase();
@@ -2028,16 +2011,19 @@ $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO"
       }
     });
 
-    // 3. Se esconde el mismo botón para que la captura salga limpia
+    // Se esconde el mismo botón
     btn.style.display = 'none';
 
-    // 4. Espera un toque para volver - así no vuelve al instante
+    // Vuelve SOLO a los 8 segundos, sin tocar nada
     setTimeout(function(){
-      document.addEventListener('click', volverClick, true);
-    }, 500);
+      escondidos.forEach(function(el){ el.style.display = ''; });
+      btn.style.display = '';
+      btn.textContent = '📸 MODO CAPTURA';
+      enCaptura = false;
+    }, 8000);
   });
 })();
 </script>
-<!-- FIN - MODO CAPTURA UN SOLO BOTON -->
+<!-- FIN - MODO CAPTURA SOLO 1 BOTON -->
 </body>
 </html>
