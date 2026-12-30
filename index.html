@@ -1950,44 +1950,42 @@ $("btnModoRecep").addEventListener("click",function(){window.modoRecep="RECEPCI�
 $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO";$("tituloRecep").textContent="🚛 DESPACHO";this.style.background="#2563eb";this.style.color="#fff";$("btnModoRecep").style.background="#e5e7eb";$("btnModoRecep").style.color="#000";});
 })();
 </script>
-<!-- CAPTURA FINAL SEGURO - SOLO BOTONES -->
-<style>
-  #btn-gh-final{
-    position: fixed; top: 10px; right: 10px; z-index: 99999;
-    background: #111; color: #fff; border: none;
-    padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: bold;
-  }
-  body.gh-limpio #btn-gh-final{ visibility: hidden; }
-  body.gh-limpio button, body.gh-limpio a{
-    /* Solo esconde si es exactamente ese texto */
-  }
-</style>
+<!-- CAPTURA FINAL V5 - SOLO BOTONES DE ABAJO -->
 <script>
 (function(){
-  if(window.__ghFinal) return; window.__ghFinal = true;
+  if(window.__ghV5) return; window.__ghV5 = true;
+
   var btn = document.createElement('button');
-  btn.id = 'btn-gh-final'; btn.textContent = '📸 MODO CAPTURA';
+  btn.id = 'btn-gh-v5';
+  btn.textContent = '📸 MODO CAPTURA';
+  btn.style.cssText = 'position:fixed;top:10px;right:10px;z-index:99999;background:#111;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:bold;';
   document.body.appendChild(btn);
+
   btn.onclick = function(){
-    document.body.classList.add('gh-limpio');
-    // Esconde SOLO botones, nunca divs grandes
+    var guardados = [];
+
+    // Busca SOLO botones y links, nunca divs grandes
     document.querySelectorAll('button, a').forEach(function(el){
-      if(el.id === 'btn-gh-final') return;
-      var t = (el.innerText || '').trim().toUpperCase();
-      if(t === 'IR A UCA' || t === 'INVENTARIO' || t === 'OCULTAR' || t === 'MOSTRAR INVENTARIO' || t.includes('MODO CAPTURA UCA')){
-        el.dataset.ghGuardado = '1';
-        el.style.visibility = 'hidden';
+      if(el.id === 'btn-gh-v5') return;
+      var t = (el.innerText || '').toUpperCase();
+      // Con INCLUDES, así no importa el emoji
+      if(t.includes('IR A UCA') || t.includes('INVENTARIO') || t.includes('OCULTAR') || t.includes('MOSTRAR')){
+        guardados.push(el);
+        el.style.display = 'none';
       }
     });
+
+    // Esconde mi botón también para que salga limpio
+    btn.style.display = 'none';
+
+    // Vuelve solo a los 8 segundos
     setTimeout(function(){
-      document.querySelectorAll('[data-gh-guardado="1"]').forEach(function(el){
-        el.style.visibility = ''; el.removeAttribute('data-gh-guardado');
-      });
-      document.body.classList.remove('gh-limpio');
+      guardados.forEach(function(el){ el.style.display = ''; });
+      btn.style.display = '';
     }, 8000);
   };
 })();
 </script>
-<!-- FIN CAPTURA FINAL -->
+<!-- FIN CAPTURA V5 -->
 </body>
 </html>
