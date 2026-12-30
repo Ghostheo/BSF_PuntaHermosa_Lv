@@ -1950,9 +1950,9 @@ $("btnModoRecep").addEventListener("click",function(){window.modoRecep="RECEPCI�
 $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO";$("tituloRecep").textContent="🚛 DESPACHO";this.style.background="#2563eb";this.style.color="#fff";$("btnModoRecep").style.background="#e5e7eb";$("btnModoRecep").style.color="#000";});
 })();
 </script>
-<!-- INICIO - BOTON MODO CAPTURA CORREGIDO -->
+<!-- INICIO - MODO CAPTURA UN SOLO BOTON -->
 <style>
-  #btn-gh-captura {
+  #btn-gh-captura{
     position: fixed;
     top: 10px;
     right: 10px;
@@ -1967,14 +1967,11 @@ $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO"
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
-  body.gh-modo-captura #btn-gh-captura {
-    background: #e11d48;
-  }
 </style>
 
 <script>
 (function(){
-  if (window.__ghCapturaListo) return;
+  if(window.__ghCapturaListo) return;
   window.__ghCapturaListo = true;
 
   var btn = document.createElement('button');
@@ -1982,36 +1979,65 @@ $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO"
   btn.textContent = '📸 MODO CAPTURA';
   document.body.appendChild(btn);
 
-  var flotantes = [];
+  var escondidos = [];
+  var enCaptura = false;
 
-  btn.addEventListener('click', function(){
-    var body = document.body;
-    var activando = !body.classList.contains('gh-modo-captura');
+  function volver(){
+    if(!enCaptura) return;
+    enCaptura = false;
+    escondidos.forEach(function(el){ el.style.display = ''; });
+    escondidos = [];
+    btn.style.display = '';
+    btn.textContent = '📸 MODO CAPTURA';
+    document.removeEventListener('click', volverClick, true);
+  }
 
-    if (activando) {
-      var todos = document.querySelectorAll('button, a, div');
-      flotantes = [];
-      todos.forEach(function(el){
-        if (el.id === 'btn-gh-captura') return;
-        var txt = (el.innerText || '').toUpperCase();
-        var esFlotante = (txt.includes('IR A UCA') || txt.includes('INVENTARIO') || txt.includes('OCULTAR') || txt.includes('MOSTRAR INVENTARIO'));
-        var estilo = window.getComputedStyle(el);
-        if (esFlotante && (estilo.position === 'fixed' || estilo.position === 'sticky')) {
-          flotantes.push(el);
+  function volverClick(e){
+    // Si toca cualquier parte de la pantalla, vuelve todo
+    e.stopPropagation();
+    volver();
+  }
+
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(enCaptura) return;
+    enCaptura = true;
+    escondidos = [];
+
+    // 1. Esconde TODO lo que esté flotando (fixed / sticky) menos el body
+    document.querySelectorAll('body *').forEach(function(el){
+      if(el.id === 'btn-gh-captura') return;
+      var st = window.getComputedStyle(el);
+      if(st.position === 'fixed' || st.position === 'sticky'){
+        // No esconder si es un hijo de algo ya escondido
+        if(escondidos.some(function(p){ return p.contains(el); })) return;
+        escondidos.push(el);
+        el.style.display = 'none';
+      }
+    });
+
+    // 2. Por si acaso, esconde también por texto: UCA / INVENTARIO / OCULTAR
+    document.querySelectorAll('button, a, div').forEach(function(el){
+      if(el.id === 'btn-gh-captura') return;
+      var t = (el.innerText || '').toUpperCase();
+      if(t === 'IR A UCA' || t === 'INVENTARIO' || t.includes('OCULTAR') || t.includes('MOSTRAR INVENTARIO')){
+        if(escondidos.indexOf(el) === -1 && !escondidos.some(function(p){ return p.contains(el); })){
+          escondidos.push(el);
           el.style.display = 'none';
         }
-      });
-      body.classList.add('gh-modo-captura');
-      btn.textContent = '✅ TOCA PARA VOLVER';
-      alert('MODO CAPTURA ACTIVADO\nYa puedes tomar tu captura sin botones.\nLuego toca de nuevo el botón rojo de arriba para que vuelvan.');
-    } else {
-      flotantes.forEach(function(el){ el.style.display = ''; });
-      body.classList.remove('gh-modo-captura');
-      btn.textContent = '📸 MODO CAPTURA';
-    }
+      }
+    });
+
+    // 3. Se esconde el mismo botón para que la captura salga limpia
+    btn.style.display = 'none';
+
+    // 4. Espera un toque para volver - así no vuelve al instante
+    setTimeout(function(){
+      document.addEventListener('click', volverClick, true);
+    }, 500);
   });
 })();
 </script>
-<!-- FIN - BOTON M
+<!-- FIN - MODO CAPTURA UN SOLO BOTON -->
 </body>
 </html>
