@@ -1950,65 +1950,44 @@ $("btnModoRecep").addEventListener("click",function(){window.modoRecep="RECEPCI�
 $("btnModoDesp").addEventListener("click",function(){window.modoRecep="DESPACHO";$("tituloRecep").textContent="🚛 DESPACHO";this.style.background="#2563eb";this.style.color="#fff";$("btnModoRecep").style.background="#e5e7eb";$("btnModoRecep").style.color="#000";});
 })();
 </script>
-<!-- INICIO - CAPTURA V4 UNICO -->
+<!-- CAPTURA FINAL SEGURO - SOLO BOTONES -->
 <style>
-  #btn-gh-captura-v4{
+  #btn-gh-final{
     position: fixed; top: 10px; right: 10px; z-index: 99999;
     background: #111; color: #fff; border: none;
-    padding: 8px 12px; border-radius: 20px;
-    font-size: 13px; font-weight: bold; cursor: pointer;
+    padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: bold;
+  }
+  body.gh-limpio #btn-gh-final{ visibility: hidden; }
+  body.gh-limpio button, body.gh-limpio a{
+    /* Solo esconde si es exactamente ese texto */
   }
 </style>
 <script>
 (function(){
-  if(window.__ghCapturaV4) return;
-  window.__ghCapturaV4 = true;
-
+  if(window.__ghFinal) return; window.__ghFinal = true;
   var btn = document.createElement('button');
-  btn.id = 'btn-gh-captura-v4';
-  btn.textContent = '📸 MODO CAPTURA';
+  btn.id = 'btn-gh-final'; btn.textContent = '📸 MODO CAPTURA';
   document.body.appendChild(btn);
-
-  btn.addEventListener('click', function(e){
-    e.stopPropagation();
-
-    var escondidos = [];
-    // 1. Cierra el panel de VOLVER / COPIAR TEXTO si está abierto
-    document.querySelectorAll('button, a, div').forEach(function(el){
-      var t = (el.innerText || '').toUpperCase();
-      if(t.includes('COPIAR TEXTO') || t === 'VOLVER'){
-        var panel = el.closest('div');
-        // Sube hasta encontrar el panel grande
-        for(var i=0;i<4 && panel;i++){ if(panel.offsetWidth > 200) break; panel = panel.parentElement; }
-        if(panel && escondidos.indexOf(panel)===-1){
-          escondidos.push(panel);
-          panel.style.display = 'none';
-        }
+  btn.onclick = function(){
+    document.body.classList.add('gh-limpio');
+    // Esconde SOLO botones, nunca divs grandes
+    document.querySelectorAll('button, a').forEach(function(el){
+      if(el.id === 'btn-gh-final') return;
+      var t = (el.innerText || '').trim().toUpperCase();
+      if(t === 'IR A UCA' || t === 'INVENTARIO' || t === 'OCULTAR' || t === 'MOSTRAR INVENTARIO' || t.includes('MODO CAPTURA UCA')){
+        el.dataset.ghGuardado = '1';
+        el.style.visibility = 'hidden';
       }
     });
-
-    // 2. Esconde todo lo flotante
-    document.querySelectorAll('body *').forEach(function(el){
-      if(el.id === 'btn-gh-captura-v4') return;
-      var st = window.getComputedStyle(el);
-      if(st.position === 'fixed' || st.position === 'sticky'){
-        if(escondidos.some(function(p){ return p.contains(el); })) return;
-        escondidos.push(el);
-        el.style.display = 'none';
-      }
-    });
-
-    // 3. Se esconde el mismo botón
-    btn.style.display = 'none';
-
-    // 4. Vuelve SOLO a los 8 segundos, NO toques atrás ni la pantalla
     setTimeout(function(){
-      escondidos.forEach(function(el){ el.style.display = ''; });
-      btn.style.display = '';
+      document.querySelectorAll('[data-gh-guardado="1"]').forEach(function(el){
+        el.style.visibility = ''; el.removeAttribute('data-gh-guardado');
+      });
+      document.body.classList.remove('gh-limpio');
     }, 8000);
-  });
+  };
 })();
 </script>
-<!-- FIN - CAPTURA V4 UNICO -->
+<!-- FIN CAPTURA FINAL -->
 </body>
 </html>
